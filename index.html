@@ -395,6 +395,7 @@
     // KONFIGURASI SUPABASE
     // =========================================================================
     const SUPABASE_URL = "https://sehjksignhtyyqmacnyg.supabase.co";
+    // Ganti nilai di bawah dengan Publishable key aktif dari dasbor Supabase proyek Anda
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O9nnviQas6Ozfl-IzYskYg_PltipxBg";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -472,15 +473,18 @@
       btn.disabled = true;
       btn.textContent = "Memproses...";
 
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-
-      btn.disabled = false;
-      btn.textContent = "Masuk ke Aplikasi";
-
-      if (error) {
-        showAlert("Gagal masuk: " + error.message, "error");
-      } else {
-        hideAlert();
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAlert("Gagal masuk: " + error.message, "error");
+        } else {
+          hideAlert();
+        }
+      } catch (err) {
+        showAlert("Gagal masuk: " + (err?.message || "Terjadi kesalahan jaringan."), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Aplikasi";
       }
     }
 
@@ -497,32 +501,36 @@
       btn.disabled = true;
       btn.textContent = "Mendaftarkan...";
 
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            role,
-            phone,
-            city_address: cityAddress
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              role,
+              phone,
+              city_address: cityAddress
+            }
           }
+        });
+
+        if (error) {
+          showAlert("Gagal mendaftar: " + error.message, "error");
+          return;
         }
-      });
 
-      btn.disabled = false;
-      btn.textContent = "Buat Akun";
-
-      if (error) {
-        showAlert("Gagal mendaftar: " + error.message, "error");
-        return;
-      }
-
-      if (data?.session) {
-        showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
-      } else {
-        showAlert("Akun berhasil didaftarkan. Periksa email Anda bila konfirmasi email aktif, lalu masuk.", "info");
-        switchAuthTab("login");
+        if (data?.session) {
+          showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
+        } else {
+          showAlert("Akun berhasil didaftarkan. Periksa email Anda bila konfirmasi email aktif, lalu masuk.", "info");
+          switchAuthTab("login");
+        }
+      } catch (err) {
+        showAlert("Gagal mendaftar: " + (err?.message || "Terjadi kesalahan jaringan."), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buat Akun";
       }
     }
 
@@ -1040,12 +1048,20 @@
     }
 
     async function initAuthListener() {
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
-      if (currentUser) {
-        await refreshAllData();
-      } else {
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
+        if (error) {
+          showAlert("Gagal memeriksa sesi: " + error.message, "error");
+        }
+        currentUser = session?.user || null;
+        if (currentUser) {
+          await refreshAllData();
+        } else {
+          renderSessionUI();
+        }
+      } catch (err) {
         renderSessionUI();
+        showAlert("Gagal inisialisasi sesi: " + (err?.message || "Periksa koneksi atau API key."), "error");
       }
 
       sb.auth.onAuthStateChange(async (_event, sessionData) => {
