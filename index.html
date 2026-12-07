@@ -246,63 +246,6 @@
     </section>
   </main>
 
-  <!-- Modal Edit Layanan (Khusus Pemilik Mitra) -->
-  <div id="editServiceModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-start justify-between">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Edit Layanan Jasa</h3>
-          <p class="text-xs text-slate-500">Perbarui tarif dan detail layanan yang tersimpan di database.</p>
-        </div>
-        <button onclick="closeEditServiceModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-
-      <form onsubmit="handleUpdateService(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="hidden" id="editSrvId" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-          <select id="editSrvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-            <option value="Perbaikan AC">Perbaikan AC</option>
-            <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
-            <option value="Perbaikan Komputer">Perbaikan Komputer</option>
-            <option value="Pembuatan Furniture">Pembuatan Furniture</option>
-            <option value="Pengelasan">Pengelasan</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
-          <input id="editSrvPrice" type="number" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan</label>
-          <input id="editSrvTitle" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Pengerjaan</label>
-          <input id="editSrvDuration" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
-          <input id="editSrvWarranty" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan</label>
-          <input id="editSrvWa" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Layanan</label>
-          <textarea id="editSrvDesc" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
-        </div>
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditServiceModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-            Simpan Perubahan
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Modal Pemesanan Jasa -->
   <div id="orderModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
@@ -392,11 +335,19 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE
+    // KONFIGURASI SUPABASE (TEMPELKAN PUBLISHABLE KEY PENUH ANDA DI BAWAH INI)
     // =========================================================================
     const SUPABASE_URL = "https://sehjksignhtyyqmacnyg.supabase.co";
-    // Ganti nilai di bawah dengan Publishable key aktif dari dasbor Supabase proyek Anda
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O9nnviQas6Ozfl-IzYskYg_PltipxBg";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O9nnviQas6OzfL-IzYskYg_PltipxBg";
+
+    if (!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes("TEMPELKAN_")) {
+      window.addEventListener("DOMContentLoaded", () => {
+        showAlert(
+          "Konfigurasi belum lengkap: silakan tempelkan Publishable key Supabase Anda pada variabel SUPABASE_PUBLISHABLE_KEY di dalam file index.html.",
+          "error"
+        );
+      });
+    }
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -473,18 +424,15 @@
       btn.disabled = true;
       btn.textContent = "Memproses...";
 
-      try {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          showAlert("Gagal masuk: " + error.message, "error");
-        } else {
-          hideAlert();
-        }
-      } catch (err) {
-        showAlert("Gagal masuk: " + (err?.message || "Terjadi kesalahan jaringan."), "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Masuk ke Aplikasi";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Masuk ke Aplikasi";
+
+      if (error) {
+        showAlert("Gagal masuk: " + error.message, "error");
+      } else {
+        hideAlert();
       }
     }
 
@@ -501,36 +449,32 @@
       btn.disabled = true;
       btn.textContent = "Mendaftarkan...";
 
-      try {
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName,
-              role,
-              phone,
-              city_address: cityAddress
-            }
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            role,
+            phone,
+            city_address: cityAddress
           }
-        });
-
-        if (error) {
-          showAlert("Gagal mendaftar: " + error.message, "error");
-          return;
         }
+      });
 
-        if (data?.session) {
-          showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
-        } else {
-          showAlert("Akun berhasil didaftarkan. Periksa email Anda bila konfirmasi email aktif, lalu masuk.", "info");
-          switchAuthTab("login");
-        }
-      } catch (err) {
-        showAlert("Gagal mendaftar: " + (err?.message || "Terjadi kesalahan jaringan."), "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Buat Akun";
+      btn.disabled = false;
+      btn.textContent = "Buat Akun";
+
+      if (error) {
+        showAlert("Gagal mendaftar: " + error.message, "error");
+        return;
+      }
+
+      if (data?.session) {
+        showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
+      } else {
+        showAlert("Akun berhasil didaftarkan. Periksa email Anda bila konfirmasi email aktif, lalu masuk.", "info");
+        switchAuthTab("login");
       }
     }
 
@@ -685,18 +629,15 @@
               ` : ""}
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <span class="font-bold text-slate-900 text-sm">${formatRupiah(s.price)}</span>
-              <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5">
                 ${isPembeli && s.is_active && !s.is_moderated ? `
                   <button onclick="openOrderModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
                     Pesan Jasa
                   </button>
                 ` : ""}
                 ${isOwner ? `
-                  <button onclick="openEditServiceModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">
-                    Edit
-                  </button>
                   <button onclick="toggleServiceActive('${s.id}', ${!s.is_active})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">
                     ${s.is_active ? "Nonaktifkan" : "Aktifkan"}
                   </button>
@@ -737,54 +678,6 @@
       } else {
         e.target.reset();
         showAlert("Layanan baru berhasil ditambahkan ke database.", "success");
-        await refreshAllData();
-      }
-    }
-
-    function openEditServiceModal(serviceId) {
-      const srv = allServices.find(item => item.id === serviceId);
-      if (!srv) return;
-      document.getElementById("editSrvId").value = srv.id;
-      document.getElementById("editSrvCategory").value = srv.category;
-      document.getElementById("editSrvTitle").value = srv.title;
-      document.getElementById("editSrvPrice").value = srv.price;
-      document.getElementById("editSrvDuration").value = srv.duration || "";
-      document.getElementById("editSrvWarranty").value = srv.warranty || "";
-      document.getElementById("editSrvWa").value = srv.mitra_whatsapp || "";
-      document.getElementById("editSrvDesc").value = srv.description || "";
-      document.getElementById("editServiceModal").classList.remove("hidden");
-    }
-
-    function closeEditServiceModal() {
-      document.getElementById("editServiceModal").classList.add("hidden");
-    }
-
-    async function handleUpdateService(e) {
-      e.preventDefault();
-      if (!currentProfile) return;
-
-      const serviceId = document.getElementById("editSrvId").value;
-      const patchPayload = {
-        category: document.getElementById("editSrvCategory").value,
-        title: document.getElementById("editSrvTitle").value.trim(),
-        price: Number(document.getElementById("editSrvPrice").value),
-        duration: document.getElementById("editSrvDuration").value.trim(),
-        warranty: document.getElementById("editSrvWarranty").value.trim(),
-        mitra_whatsapp: document.getElementById("editSrvWa").value.trim(),
-        description: document.getElementById("editSrvDesc").value.trim()
-      };
-
-      const { error } = await sb
-        .from("services")
-        .update(patchPayload)
-        .eq("id", serviceId)
-        .eq("mitra_id", currentProfile.id);
-
-      if (error) {
-        showAlert("Gagal memperbarui layanan: " + error.message, "error");
-      } else {
-        closeEditServiceModal();
-        showAlert("Perubahan layanan berhasil disimpan ke database.", "success");
         await refreshAllData();
       }
     }
@@ -1048,20 +941,12 @@
     }
 
     async function initAuthListener() {
-      try {
-        const { data: { session }, error } = await sb.auth.getSession();
-        if (error) {
-          showAlert("Gagal memeriksa sesi: " + error.message, "error");
-        }
-        currentUser = session?.user || null;
-        if (currentUser) {
-          await refreshAllData();
-        } else {
-          renderSessionUI();
-        }
-      } catch (err) {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      if (currentUser) {
+        await refreshAllData();
+      } else {
         renderSessionUI();
-        showAlert("Gagal inisialisasi sesi: " + (err?.message || "Periksa koneksi atau API key."), "error");
       }
 
       sb.auth.onAuthStateChange(async (_event, sessionData) => {
