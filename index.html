@@ -61,7 +61,7 @@
   <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30 transition-colors duration-200">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div id="brandLogoBox" class="w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-2xs transition-colors duration-200">
+        <div id="brandLogoBox" class="w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200">
           MJ
         </div>
         <div>
@@ -103,17 +103,17 @@
 
             <!-- Baris Badge 1 -->
             <div class="flex flex-wrap gap-2 pt-1">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-2xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-xs">
                 <span class="text-teal-700">🛠</span> Perbaikan Jasa & Tukang Lokal
               </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-2xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-xs">
                 <span class="text-amber-700">🏪</span> Pemberdayaan UMKM
               </span>
             </div>
 
             <!-- Baris Badge 2 -->
             <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-2xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/95 border border-slate-200/90 text-xs font-medium text-slate-700 shadow-xs">
                 <span class="text-rose-600">📍</span> Ternate • Tidore • Halmahera
               </span>
             </div>
@@ -322,7 +322,7 @@
       </div>
 
       <!-- Panel Khusus Mitra: Tambah Layanan Baru -->
-      <div id="mitraAddServicePanel" class="menu-bg-subtle hidden border border-emerald-200/90 rounded-2xl p-6 shadow-2xs">
+      <div id="mitraAddServicePanel" class="menu-bg-subtle hidden border border-emerald-200/90 rounded-2xl p-6 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h2 class="text-lg font-bold text-emerald-950">Tambah Layanan Jasa Baru</h2>
           <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-200/80">
@@ -372,7 +372,7 @@
               class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           </div>
           <div class="md:col-span-3 flex justify-end">
-            <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-2xs transition">
+            <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
               Simpan Layanan ke Database
             </button>
           </div>
@@ -715,6 +715,7 @@
     let currentUser = null;
     let currentProfile = null;
     let isPasswordRecoveryMode = false;
+    let refreshSeq = 0;
     let allServices = [];
     let allOrders = [];
     let allReviews = [];
@@ -768,25 +769,34 @@
       }
     }
 
+    function copyOrderWaById(orderId) {
+      const order = allOrders.find(item => String(item.id) === String(orderId));
+      if (!order || !currentProfile) return;
+      const targetWa = currentProfile.role === "pembeli"
+        ? normalizeWhatsAppNumber(order.mitra_whatsapp)
+        : normalizeWhatsAppNumber(order.pembeli_phone);
+      copyTextToClipboard(targetWa);
+    }
+
     function getRoleTheme(role) {
       if (role === "mitra") {
         return {
           body: "bg-gradient-to-b from-amber-50/60 via-emerald-50/40 to-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white/95 border-b-2 border-emerald-600/80 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-emerald-700 text-amber-50 font-bold flex items-center justify-center shadow-2xs ring-1 ring-amber-300/60 transition-colors duration-200",
+          logoBox: "w-9 h-9 rounded-lg bg-emerald-700 text-amber-50 font-bold flex items-center justify-center shadow-xs ring-1 ring-amber-300/60 transition-colors duration-200",
           subtitle: "text-xs text-emerald-800 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-emerald-100 text-emerald-900 border border-emerald-200",
           workspaceTag: "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5 bg-amber-100/90 text-amber-900 border border-amber-200/80",
           workspaceTagText: "🌿 Ruang Kerja Mitra • Kelola Jasa & Antrean",
-          bannerCard: "menu-bg-subtle border border-emerald-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-2xs transition-colors duration-200",
+          bannerCard: "menu-bg-subtle border border-emerald-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs transition-colors duration-200",
           editProfileBtn: "px-3.5 py-2 rounded-lg border border-emerald-300 bg-emerald-50/90 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition",
           saveProfileBtn: "px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold",
-          servicesContainer: "menu-bg-subtle border border-emerald-200/80 rounded-2xl p-6 space-y-4 shadow-2xs transition-colors duration-200",
+          servicesContainer: "menu-bg-subtle border border-emerald-200/80 rounded-2xl p-6 space-y-4 shadow-xs transition-colors duration-200",
           servicesPill: "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900",
           servicesPillText: "Portofolio Mitra",
-          ordersCard: "menu-bg-subtle border border-emerald-200/80 rounded-2xl p-6 space-y-4 shadow-2xs transition-colors duration-200",
-          serviceCard: "bg-white/95 border border-emerald-200/75 hover:border-emerald-400 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-2xs transition",
+          ordersCard: "menu-bg-subtle border border-emerald-200/80 rounded-2xl p-6 space-y-4 shadow-xs transition-colors duration-200",
+          serviceCard: "bg-white/95 border border-emerald-200/75 hover:border-emerald-400 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-xs transition",
           categoryBadge: "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800",
           overlayStart: "rgba(255, 253, 247, 0.72)",
           overlayEnd: "rgba(244, 251, 247, 0.80)",
@@ -798,20 +808,20 @@
         return {
           body: "bg-gradient-to-b from-sky-50/65 via-teal-50/40 to-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white/95 border-b-2 border-teal-600/80 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center shadow-2xs ring-1 ring-sky-200 transition-colors duration-200",
+          logoBox: "w-9 h-9 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center shadow-xs ring-1 ring-sky-200 transition-colors duration-200",
           subtitle: "text-xs text-teal-700 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-sky-100 text-sky-900 border border-sky-200",
           workspaceTag: "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5 bg-sky-100 text-sky-900 border border-sky-200/80",
           workspaceTagText: "🌊 Portal Pencari Jasa • Katalog & Pesanan Saya",
-          bannerCard: "menu-bg-subtle border border-sky-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-2xs transition-colors duration-200",
+          bannerCard: "menu-bg-subtle border border-sky-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs transition-colors duration-200",
           editProfileBtn: "px-3.5 py-2 rounded-lg border border-sky-300 bg-sky-50/90 text-xs font-semibold text-sky-900 hover:bg-sky-100 transition",
           saveProfileBtn: "px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold",
-          servicesContainer: "menu-bg-subtle border border-sky-200/80 rounded-2xl p-6 space-y-4 shadow-2xs transition-colors duration-200",
+          servicesContainer: "menu-bg-subtle border border-sky-200/80 rounded-2xl p-6 space-y-4 shadow-xs transition-colors duration-200",
           servicesPill: "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800",
           servicesPillText: "Jelajah Jasa Lokal",
-          ordersCard: "menu-bg-subtle border border-sky-200/80 rounded-2xl p-6 space-y-4 shadow-2xs transition-colors duration-200",
-          serviceCard: "bg-white/95 border border-sky-200/75 hover:border-teal-400 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-2xs transition",
+          ordersCard: "menu-bg-subtle border border-sky-200/80 rounded-2xl p-6 space-y-4 shadow-xs transition-colors duration-200",
+          serviceCard: "bg-white/95 border border-sky-200/75 hover:border-teal-400 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-xs transition",
           categoryBadge: "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800",
           overlayStart: "rgba(248, 253, 255, 0.72)",
           overlayEnd: "rgba(244, 251, 250, 0.80)",
@@ -823,7 +833,7 @@
         return {
           body: "bg-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white border-b-2 border-amber-500 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center shadow-2xs transition-colors duration-200",
+          logoBox: "w-9 h-9 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200",
           subtitle: "text-xs text-amber-800 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-100 text-amber-900 border border-amber-200",
@@ -836,7 +846,7 @@
           servicesPill: "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900",
           servicesPillText: "Moderasi Katalog",
           ordersCard: "menu-bg-subtle border border-slate-200 rounded-2xl p-6 space-y-4 transition-colors duration-200",
-          serviceCard: "bg-white/95 border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-2xs",
+          serviceCard: "bg-white/95 border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-xs",
           categoryBadge: "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700",
           overlayStart: "rgba(255, 255, 255, 0.75)",
           overlayEnd: "rgba(252, 253, 255, 0.82)",
@@ -847,7 +857,7 @@
       return {
         body: "bg-slate-100/70 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
         header: "bg-white border-b border-slate-200 sticky top-0 z-30 transition-colors duration-200",
-        logoBox: "w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-2xs transition-colors duration-200",
+        logoBox: "w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200",
         subtitle: "text-xs text-emerald-700 font-medium",
         headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 uppercase",
         roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-slate-100 text-slate-700",
@@ -860,7 +870,7 @@
         servicesPill: "hidden",
         servicesPillText: "",
         ordersCard: "menu-bg-subtle border border-slate-200 rounded-2xl p-6 space-y-4 transition-colors duration-200",
-        serviceCard: "bg-white/95 border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-2xs",
+        serviceCard: "bg-white/95 border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4 shadow-xs",
         categoryBadge: "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700",
         overlayStart: "rgba(255, 255, 255, 0.72)",
         overlayEnd: "rgba(255, 255, 255, 0.80)",
@@ -1053,7 +1063,7 @@
       btn.textContent = "Mengirim...";
 
       try {
-        const redirectUrl = `${window.location.origin}/`;
+        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
         const { error } = await sb.auth.resetPasswordForEmail(email, {
           redirectTo: redirectUrl
         });
@@ -1113,6 +1123,7 @@
         if (error) {
           showAlert("Gagal memperbarui kata sandi: " + error.message, "error");
         } else {
+          isPasswordRecoveryMode = false;
           closeUpdatePasswordModal();
           if (window.location.hash) {
             history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -1161,7 +1172,10 @@
       btn.textContent = "Masuk ke Aplikasi";
 
       if (error) {
-        showAlert("Gagal masuk: " + error.message, "error");
+        const msg = String(error.message || "").toLowerCase().includes("email not confirmed")
+          ? "Gagal masuk: email belum terkonfirmasi."
+          : "Gagal masuk: " + error.message;
+        showAlert(msg, "error");
       } else {
         hideAlert();
       }
@@ -1209,7 +1223,7 @@
       if (data?.session) {
         showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
       } else {
-        showAlert("Akun berhasil didaftarkan. Periksa email Anda bila konfirmasi email aktif, lalu masuk.", "info");
+        showAlert("Akun berhasil didaftarkan. Silakan masuk menggunakan email dan kata sandi Anda.", "info");
         switchAuthTab("login");
       }
     }
@@ -1288,7 +1302,10 @@
 
     async function refreshAllData() {
       if (!currentUser) return;
+      const seq = ++refreshSeq;
+
       await loadCurrentProfile();
+      if (seq !== refreshSeq) return;
       renderSessionUI();
 
       const [srvRes, ordRes, revRes] = await Promise.all([
@@ -1296,6 +1313,8 @@
         sb.from("orders").select("*").order("created_at", { ascending: false }),
         sb.from("reviews").select("*").order("created_at", { ascending: false })
       ]);
+
+      if (seq !== refreshSeq) return;
 
       if (srvRes.error) showAlert("Gagal memuat layanan: " + srvRes.error.message, "error");
       else allServices = srvRes.data || [];
@@ -1308,12 +1327,14 @@
 
       if (currentProfile?.role === "admin") {
         const profRes = await sb.from("profiles").select("*").order("created_at", { ascending: false });
+        if (seq !== refreshSeq) return;
         if (!profRes.error) {
           allProfiles = profRes.data || [];
           renderAdminProfiles();
         }
       }
 
+      if (seq !== refreshSeq) return;
       renderServices();
       renderOrders();
     }
@@ -1401,20 +1422,20 @@
               <span class="font-bold text-slate-900 text-sm">${formatRupiah(s.price)}</span>
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${isPembeli && s.is_active && !s.is_moderated ? `
-                  <button onclick="openOrderModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-2xs transition">
+                  <button onclick="openOrderModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition">
                     Pesan Jasa
                   </button>
                 ` : ""}
                 ${isOwner ? `
-                  <button onclick="openEditServiceModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/70 text-emerald-900 text-xs font-semibold hover:bg-emerald-100 transition">
+                  <button onclick="openEditServiceModal('${escapeHtml(s.id)}')" class="px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/70 text-emerald-900 text-xs font-semibold hover:bg-emerald-100 transition">
                     Edit
                   </button>
-                  <button onclick="toggleServiceActive('${s.id}', ${!s.is_active})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50 transition">
+                  <button onclick="toggleServiceActive('${escapeHtml(s.id)}', ${!s.is_active})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50 transition">
                     ${s.is_active ? "Nonaktifkan" : "Aktifkan"}
                   </button>
                 ` : ""}
                 ${isAdmin ? `
-                  <button onclick="toggleServiceModeration('${s.id}', ${!s.is_moderated})" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold">
+                  <button onclick="toggleServiceModeration('${escapeHtml(s.id)}', ${!s.is_moderated})" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold">
                     ${s.is_moderated ? "Buka Moderasi" : "Moderasi"}
                   </button>
                 ` : ""}
@@ -1463,7 +1484,7 @@
     }
 
     function openEditServiceModal(serviceId) {
-      const srv = allServices.find(item => item.id === serviceId);
+      const srv = allServices.find(item => String(item.id) === String(serviceId));
       if (!srv) return;
       document.getElementById("editSrvId").value = srv.id;
       document.getElementById("editSrvCategory").value = srv.category;
@@ -1535,7 +1556,7 @@
     }
 
     function openOrderModal(serviceId) {
-      const srv = allServices.find(item => item.id === serviceId);
+      const srv = allServices.find(item => String(item.id) === String(serviceId));
       if (!srv) return;
       document.getElementById("orderServiceId").value = srv.id;
       document.getElementById("modalServiceTitle").textContent = `${srv.title} — ${formatRupiah(srv.price)} (${srv.mitra_name})`;
@@ -1556,7 +1577,7 @@
         return;
       }
 
-      const srv = allServices.find(item => item.id === document.getElementById("orderServiceId").value);
+      const srv = allServices.find(item => String(item.id) === String(document.getElementById("orderServiceId").value));
       if (!srv) return;
 
       const normalizedBuyerPhone = normalizeWhatsAppNumber(document.getElementById("orderPhone").value);
@@ -1634,13 +1655,13 @@
       }
 
       const orderCardClass = currentProfile.role === "mitra"
-        ? "border border-emerald-200/80 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-2xs"
+        ? "border border-emerald-200/80 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-xs"
         : currentProfile.role === "pembeli"
-          ? "border border-sky-200/80 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-2xs"
-          : "border border-slate-200 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-2xs";
+          ? "border border-sky-200/80 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-xs"
+          : "border border-slate-200 bg-white/95 rounded-xl p-4 space-y-2.5 shadow-xs";
 
       container.innerHTML = allOrders.map(o => {
-        const existingReview = allReviews.find(r => r.order_id === o.id);
+        const existingReview = allReviews.find(r => String(r.order_id) === String(o.id));
         const mitraWaNormalized = normalizeWhatsAppNumber(o.mitra_whatsapp);
         const pembeliWaNormalized = normalizeWhatsAppNumber(o.pembeli_phone);
 
@@ -1694,35 +1715,35 @@
               ` : ""}
 
               ${waToCopy ? `
-                <button type="button" onclick="copyTextToClipboard('${escapeHtml(waToCopy)}')"
+                <button type="button" onclick="copyOrderWaById('${escapeHtml(o.id)}')"
                   class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
                   Salin WA
                 </button>
               ` : ""}
 
               ${(currentProfile.role === "mitra" || currentProfile.role === "admin") && o.status === "Menunggu Konfirmasi" ? `
-                <button onclick="updateOrderStatus('${o.id}', 'Sedang Dikerjakan')"
+                <button onclick="updateOrderStatus('${escapeHtml(o.id)}', 'Sedang Dikerjakan')"
                   class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
                   Mulai Kerjakan
                 </button>
               ` : ""}
 
               ${(currentProfile.role === "mitra" || currentProfile.role === "admin") && o.status === "Sedang Dikerjakan" ? `
-                <button onclick="updateOrderStatus('${o.id}', 'Selesai')"
+                <button onclick="updateOrderStatus('${escapeHtml(o.id)}', 'Selesai')"
                   class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">
                   Tandai Selesai
                 </button>
               ` : ""}
 
               ${currentProfile.role === "pembeli" && (o.status === "Menunggu Konfirmasi") ? `
-                <button onclick="updateOrderStatus('${o.id}', 'Dibatalkan')"
+                <button onclick="updateOrderStatus('${escapeHtml(o.id)}', 'Dibatalkan')"
                   class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">
                   Batalkan Pesanan
                 </button>
               ` : ""}
 
               ${currentProfile.role === "pembeli" && o.status === "Selesai" && !existingReview ? `
-                <button onclick="openReviewModal('${o.id}', '${o.service_id}', '${o.mitra_id}', '${escapeHtml(o.order_code)} - ${escapeHtml(o.service_title)}')"
+                <button onclick="openReviewModalByOrderId('${escapeHtml(o.id)}')"
                   class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600">
                   Beri Ulasan
                 </button>
@@ -1730,7 +1751,7 @@
 
               ${existingReview ? `
                 <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">
-                  Ulasan Anda: ★${existingReview.rating} — "${escapeHtml(existingReview.comment)}"
+                  Ulasan Anda: ★${escapeHtml(existingReview.rating)} — "${escapeHtml(existingReview.comment)}"
                 </span>
               ` : ""}
             </div>
@@ -1739,11 +1760,13 @@
       }).join("");
     }
 
-    function openReviewModal(orderId, serviceId, mitraId, infoText) {
-      document.getElementById("revOrderId").value = orderId;
-      document.getElementById("revServiceId").value = serviceId;
-      document.getElementById("revMitraId").value = mitraId;
-      document.getElementById("reviewOrderInfo").textContent = infoText;
+    function openReviewModalByOrderId(orderId) {
+      const order = allOrders.find(item => String(item.id) === String(orderId));
+      if (!order) return;
+      document.getElementById("revOrderId").value = order.id;
+      document.getElementById("revServiceId").value = order.service_id;
+      document.getElementById("revMitraId").value = order.mitra_id;
+      document.getElementById("reviewOrderInfo").textContent = `${order.order_code} - ${order.service_title}`;
       document.getElementById("reviewModal").classList.remove("hidden");
     }
 
@@ -1793,11 +1816,11 @@
           </td>
           <td class="py-2.5 flex flex-wrap gap-1.5">
             ${p.role === "mitra" ? `
-              <button onclick="adminSetMitraFlag('${p.id}', { mitra_verified: ${!p.mitra_verified} })"
+              <button onclick="adminSetMitraFlag('${escapeHtml(p.id)}', { mitra_verified: ${!p.mitra_verified} })"
                 class="px-2.5 py-1 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold">
                 ${p.mitra_verified ? "Cabut Verifikasi" : "Verifikasi"}
               </button>
-              <button onclick="adminSetMitraFlag('${p.id}', { mitra_suspended: ${!p.mitra_suspended} })"
+              <button onclick="adminSetMitraFlag('${escapeHtml(p.id)}', { mitra_suspended: ${!p.mitra_suspended} })"
                 class="px-2.5 py-1 rounded border border-rose-300 bg-rose-50 text-rose-800 font-semibold">
                 ${p.mitra_suspended ? "Aktifkan Kembali" : "Tangguhkan"}
               </button>
