@@ -400,6 +400,15 @@
               <option value="Pembuatan Furniture">Pembuatan Furniture</option>
               <option value="Pengelasan">Pengelasan</option>
             </select>
+            <select id="sortService" onchange="renderServices()" class="hidden px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white/95">
+              <option value="DEFAULT">Urutkan: Terbaru</option>
+              <option value="MITRA_ASC">Mitra (A - Z)</option>
+              <option value="MITRA_DESC">Mitra (Z - A)</option>
+              <option value="CATEGORY_ASC">Jenis Layanan (A - Z)</option>
+              <option value="CATEGORY_DESC">Jenis Layanan (Z - A)</option>
+              <option value="PRICE_ASC">Harga (Termurah ke Termahal)</option>
+              <option value="PRICE_DESC">Harga (Termahal ke Termurah)</option>
+            </select>
             <input id="searchService" oninput="renderServices()" type="text" placeholder="Cari layanan atau mitra..."
               class="px-3 py-2 rounded-lg border border-slate-300 text-xs w-52 bg-white/95" />
           </div>
@@ -1496,16 +1505,63 @@
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
+    function sortServicesList(items, sortMode) {
+      const arr = [...items];
+      const collator = new Intl.Collator("id", { sensitivity: "base", numeric: true });
+
+      switch (sortMode) {
+        case "MITRA_ASC":
+          return arr.sort((a, b) =>
+            collator.compare(a.mitra_name || "", b.mitra_name || "") ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        case "MITRA_DESC":
+          return arr.sort((a, b) =>
+            collator.compare(b.mitra_name || "", a.mitra_name || "") ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        case "CATEGORY_ASC":
+          return arr.sort((a, b) =>
+            collator.compare(a.category || "", b.category || "") ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        case "CATEGORY_DESC":
+          return arr.sort((a, b) =>
+            collator.compare(b.category || "", a.category || "") ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        case "PRICE_ASC":
+          return arr.sort((a, b) =>
+            (Number(a.price) || 0) - (Number(b.price) || 0) ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        case "PRICE_DESC":
+          return arr.sort((a, b) =>
+            (Number(b.price) || 0) - (Number(a.price) || 0) ||
+            collator.compare(a.title || "", b.title || "")
+          );
+        default:
+          return arr;
+      }
+    }
+
     function renderServices() {
       const grid = document.getElementById("servicesGrid");
       const titleEl = document.getElementById("servicesSectionTitle");
       const subtitleEl = document.getElementById("servicesSectionSubtitle");
       const searchInput = document.getElementById("searchService");
+      const sortSelect = document.getElementById("sortService");
       const cat = document.getElementById("filterCategory").value;
       const q = searchInput.value.trim().toLowerCase();
 
       const isMitra = currentProfile && currentProfile.role === "mitra";
+      const isAdmin = currentProfile && currentProfile.role === "admin";
+      const isPembeli = currentProfile && currentProfile.role === "pembeli";
       const theme = getRoleTheme(currentProfile?.role);
+
+      if (sortSelect) {
+        sortSelect.classList.toggle("hidden", !isAdmin);
+      }
 
       if (titleEl && subtitleEl && searchInput) {
         if (isMitra) {
@@ -1531,7 +1587,10 @@
         return true;
       });
 
-      if (!filtered.length) {
+      const activeSortMode = isAdmin && sortSelect ? sortSelect.value : "DEFAULT";
+      const sorted = sortServicesList(filtered, activeSortMode);
+
+      if (!sorted.length) {
         grid.innerHTML = `<div class="col-span-full bg-white/90 border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
           ${isMitra
             ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Silakan tambah layanan baru pada form di atas."
@@ -1540,11 +1599,9 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(s => {
+      grid.innerHTML = sorted.map(s => {
         const rating = getServiceRatingSummary(s.id);
         const isOwner = currentProfile && s.mitra_id === currentProfile.id;
-        const isAdmin = currentProfile && currentProfile.role === "admin";
-        const isPembeli = currentProfile && currentProfile.role === "pembeli";
 
         return `
           <div class="${theme.serviceCard}">
