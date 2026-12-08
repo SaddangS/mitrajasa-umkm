@@ -813,6 +813,7 @@
     let allOrders = [];
     let allReviews = [];
     let allProfiles = [];
+    const localServiceLocationCache = new Map();
 
     function canMitraCreateService(profile = currentProfile) {
       return Boolean(
@@ -1716,11 +1717,12 @@
       if (seq !== refreshSeq) return;
       renderSessionUI();
 
-      const [catRes, srvRes, ordRes, revRes] = await Promise.all([
+      const [catRes, srvRes, ordRes, revRes, profRes] = await Promise.all([
         sb.from("categories").select("*").order("name", { ascending: true }),
         sb.from("services").select("*").order("created_at", { ascending: false }),
         sb.from("orders").select("*").order("created_at", { ascending: false }),
-        sb.from("reviews").select("*").order("created_at", { ascending: false })
+        sb.from("reviews").select("*").order("created_at", { ascending: false }),
+        sb.from("profiles").select("*")
       ]);
 
       if (seq !== refreshSeq) return;
@@ -1736,18 +1738,13 @@
       if (revRes.error) showAlert("Gagal memuat ulasan: " + revRes.error.message, "error");
       else allReviews = revRes.data || [];
 
+      allProfiles = profRes.error ? [] : (profRes.data || []);
+
       renderCategorySelects();
 
       if (currentProfile?.role === "admin") {
         renderAdminCategories();
-        const profRes = await sb.from("profiles").select("*").order("created_at", { ascending: false });
-        if (seq !== refreshSeq) return;
-        if (!profRes.error) {
-          allProfiles = profRes.data || [];
-          renderAdminProfiles();
-        }
-      } else {
-        allProfiles = [];
+        renderAdminProfiles();
       }
 
       if (seq !== refreshSeq) return;
@@ -1763,12 +1760,26 @@
     }
 
     function getServiceLocation(service) {
-      return [
+      const directLoc = [
         service?.city_address,
+        service?.mitra_city_address,
         service?.mitra_address,
         service?.location,
-        service?.address
-      ].map(v => String(v || "").trim()).find(Boolean) || "";
+        service?.address,
+        localServiceLocationCache.get(String(service?.id || ""))
+      ].map(v => String(v || "").trim()).find(Boolean);
+
+      if (directLoc) return directLoc;
+
+      const ownerProfile = (allProfiles || []).find(p => String(p.id) === String(service?.mitra_id));
+      const profileLoc = String(ownerProfile?.city_address || "").trim();
+      if (profileLoc) return profileLoc;
+
+      if (currentProfile && String(currentProfile.id) === String(service?.mitra_id)) {
+        return String(currentProfile.city_address || "").trim();
+      }
+
+      return "";
     }
 
     function getDesiredLocationMatchScore(serviceLoc, desiredLoc) {
@@ -2089,11 +2100,10 @@
         return;
       }
 
-      const payload = {
+      const basePayload = {
         mitra_id: currentProfile.id,
         mitra_name: currentProfile.full_name,
         mitra_whatsapp: normalizedWa,
-        city_address: cityAddress,
         category: document.getElementById("srvCategory").value,
         title: document.getElementById("srvTitle").value.trim(),
         price: Number(document.getElementById("srvPrice").value),
@@ -2105,18 +2115,37 @@
         is_moderated: false
       };
 
-      const { error } = await sb.from("services").insert(payload);
+      let { data: insertedRow, error } = await sb
+        .from("services")
+        .insert({ ...basePayload, city_address: cityAddress })
+        .select()
+        .single();
+
+      let missingCityCol = false;
+      if (error && String(error.message || "").toLowerCase().includes("city_address")) {
+        missingCityCol = true;
+        const fallbackRes = await sb.from("services").insert(basePayload).select().single();
+        insertedRow = fallbackRes.data;
+        error = fallbackRes.error;
+      }
+
       if (error) {
         showAlert("Gagal mengajukan layanan: " + error.message, "error");
       } else {
+        if (insertedRow?.id) {
+          localServiceLocationCache.set(String(insertedRow.id), cityAddress);
+        }
         e.target.reset();
         if (currentProfile.phone) {
           document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
         }
-        if (currentProfile.city_address) {
-          document.getElementById("srvCityAddress").value = currentProfile.city_address;
-        }
-        showAlert("Layanan berhasil diajukan dengan status Menunggu Persetujuan Admin.", "success");
+        document.getElementById("srvCityAddress").value = cityAddress;
+        showAlert(
+          missingCityCol
+            ? "Layanan berhasil diajukan. Tambahkan kolom city_address pada tabel services di Supabase agar lokasi tersimpan permanen di database."
+            : "Layanan berhasil diajukan dengan status Menunggu Persetujuan Admin.",
+          missingCityCol ? "info" : "success"
+        );
         await refreshAllData();
       }
     }
@@ -2145,7 +2174,8 @@
       e.preventDefault();
       if (!currentProfile) return;
 
-      const existingSrv = allServices.find(item => String(item.id) === String(document.getElementById("editSrvId").value));
+      const serviceId = document.getElementById("editSrvId").value;
+      const existingSrv = allServices.find(item => String(item.id) === String(serviceId));
       const normalizedWa = normalizeWhatsAppNumber(document.getElementById("editSrvWa").value);
       if (!isValidWhatsAppNumber(normalizedWa)) {
         showAlert("Nomor WhatsApp layanan tidak valid. Gunakan format seperti 081234567890 atau 6281234567890.", "error");
@@ -2159,34 +2189,46 @@
       }
 
       const wasRejected = getServiceApprovalStatus(existingSrv) === "rejected";
-      const serviceId = document.getElementById("editSrvId").value;
-      const patchPayload = {
+      const basePatch = {
         category: document.getElementById("editSrvCategory").value,
         title: document.getElementById("editSrvTitle").value.trim(),
         price: Number(document.getElementById("editSrvPrice").value),
         duration: document.getElementById("editSrvDuration").value.trim(),
         warranty: document.getElementById("editSrvWarranty").value.trim(),
         mitra_whatsapp: normalizedWa,
-        city_address: cityAddress,
         description: document.getElementById("editSrvDesc").value.trim(),
         ...(wasRejected ? { approval_status: "pending", is_active: false } : {})
       };
 
-      const { error } = await sb
+      let { error } = await sb
         .from("services")
-        .update(patchPayload)
+        .update({ ...basePatch, city_address: cityAddress })
         .eq("id", serviceId)
         .eq("mitra_id", currentProfile.id);
+
+      let missingCityCol = false;
+      if (error && String(error.message || "").toLowerCase().includes("city_address")) {
+        missingCityCol = true;
+        const fallbackRes = await sb
+          .from("services")
+          .update(basePatch)
+          .eq("id", serviceId)
+          .eq("mitra_id", currentProfile.id);
+        error = fallbackRes.error;
+      }
 
       if (error) {
         showAlert("Gagal memperbarui layanan: " + error.message, "error");
       } else {
+        localServiceLocationCache.set(String(serviceId), cityAddress);
         closeEditServiceModal();
         showAlert(
-          wasRejected
-            ? "Layanan diperbarui dan diajukan ulang dengan status Menunggu Persetujuan Admin."
-            : "Perubahan layanan berhasil disimpan ke database.",
-          "success"
+          missingCityCol
+            ? "Perubahan disimpan, namun kolom city_address belum ada di tabel services Supabase. Jalankan ALTER TABLE city_address agar lokasi tersimpan permanen."
+            : (wasRejected
+              ? "Layanan diperbarui dan diajukan ulang dengan status Menunggu Persetujuan Admin."
+              : "Perubahan layanan berhasil disimpan ke database."),
+          missingCityCol ? "info" : "success"
         );
         await refreshAllData();
       }
