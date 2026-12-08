@@ -243,17 +243,35 @@
             <!-- Form Register -->
             <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap / Nama Usaha</label>
-                <input id="regName" type="text" required placeholder="Contoh: Budi Santoso / Bengkel Sejahtera"
-                  class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Sebagai</label>
-                <select id="regRole" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <select id="regRole" onchange="toggleMitraRegistrationFields()" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="pembeli">Pembeli (Pencari Jasa Perbaikan)</option>
                   <option value="mitra">Mitra UMKM (Penyedia Jasa)</option>
                 </select>
               </div>
+              <div>
+                <label id="regNameLabel" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                <input id="regName" type="text" required placeholder="Contoh: Budi Santoso"
+                  class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <!-- Field Wajib Khusus Mitra -->
+              <div id="mitraKtpFields" class="hidden space-y-3.5 bg-amber-50/70 border border-amber-200/90 rounded-xl p-3.5">
+                <p class="text-[11px] text-amber-900 font-medium leading-relaxed">
+                  Setelah registrasi, akun Mitra harus <strong>diverifikasi Admin</strong> terlebih dahulu sebelum dapat membuat layanan.
+                </p>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">NIK (16 Digit Sesuai KTP) <span class="text-rose-600">*</span></label>
+                  <input id="regNik" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit NIK sesuai KTP"
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor ID SIAPkerja <span class="text-rose-600">*</span></label>
+                  <input id="regSiapkerjaId" type="text" placeholder="Contoh: SK-123456789"
+                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
                 <input id="regEmail" type="email" required placeholder="nama@email.com"
@@ -304,6 +322,7 @@
             <h1 id="profileNameDisplay" class="text-xl font-bold text-slate-900">-</h1>
             <span id="profileRoleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-slate-100 text-slate-700">-</span>
             <span id="profileVerifiedBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Mitra Terverifikasi</span>
+            <span id="profilePendingBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">Menunggu Verifikasi Admin</span>
           </div>
           <p id="profileMetaDisplay" class="text-xs text-slate-600 mt-1">-</p>
         </div>
@@ -329,54 +348,65 @@
             Mode Mitra Usaha
           </span>
         </div>
-        <p class="text-xs text-slate-600 mb-4">Layanan yang Anda ajukan akan berstatus <strong>Menunggu Persetujuan Admin</strong> dan tampil di katalog Pembeli setelah dikonfirmasi Admin.</p>
-        <form onsubmit="handleCreateService(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-            <select id="srvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="Perbaikan AC">Perbaikan AC</option>
-              <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
-              <option value="Perbaikan Komputer">Perbaikan Komputer</option>
-              <option value="Pembuatan Furniture">Pembuatan Furniture</option>
-              <option value="Pengelasan">Pengelasan</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan</label>
-            <input id="srvTitle" type="text" required placeholder="Contoh: Cuci & Tambah Freon AC Split"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
-            <input id="srvPrice" type="number" min="0" required placeholder="85000"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Pengerjaan</label>
-            <input id="srvDuration" type="text" value="1-2 Jam" required
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
-            <input id="srvWarranty" type="text" value="Garansi 14 Hari" required
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan</label>
-            <input id="srvWa" type="text" required placeholder="081234567890 atau 6281234567890"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="md:col-span-3">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Layanan</label>
-            <textarea id="srvDesc" rows="2" required placeholder="Jelaskan cakupan pekerjaan, alat, atau ketentuan kunjungan..."
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-          </div>
-          <div class="md:col-span-3 flex justify-end">
-            <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
-              Ajukan Layanan (Menunggu Persetujuan Admin)
-            </button>
-          </div>
-        </form>
+
+        <!-- Pemberitahuan Jika Mitra Belum Diverifikasi Admin -->
+        <div id="mitraVerificationNotice" class="hidden mt-3 p-4 rounded-xl bg-amber-50/95 border border-amber-300 text-amber-950 space-y-1">
+          <p class="text-sm font-bold">Akun Mitra Belum Diverifikasi Admin</p>
+          <p id="mitraVerificationNoticeDesc" class="text-xs text-amber-900 leading-relaxed">
+            Anda belum dapat membuat layanan baru sebelum Admin memverifikasi data KTP dan ID SIAPkerja Anda.
+          </p>
+        </div>
+
+        <div id="mitraCreateServiceFormWrap">
+          <p class="text-xs text-slate-600 mb-4 mt-1">Layanan yang Anda ajukan akan berstatus <strong>Menunggu Persetujuan Admin</strong> dan tampil di katalog Pembeli setelah dikonfirmasi Admin.</p>
+          <form onsubmit="handleCreateService(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+              <select id="srvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Perbaikan AC">Perbaikan AC</option>
+                <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
+                <option value="Perbaikan Komputer">Perbaikan Komputer</option>
+                <option value="Pembuatan Furniture">Pembuatan Furniture</option>
+                <option value="Pengelasan">Pengelasan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan</label>
+              <input id="srvTitle" type="text" required placeholder="Contoh: Cuci & Tambah Freon AC Split"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
+              <input id="srvPrice" type="number" min="0" required placeholder="85000"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Pengerjaan</label>
+              <input id="srvDuration" type="text" value="1-2 Jam" required
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
+              <input id="srvWarranty" type="text" value="Garansi 14 Hari" required
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan</label>
+              <input id="srvWa" type="text" required placeholder="081234567890 atau 6281234567890"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Layanan</label>
+              <textarea id="srvDesc" rows="2" required placeholder="Jelaskan cakupan pekerjaan, alat, atau ketentuan kunjungan..."
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div class="md:col-span-3 flex justify-end">
+              <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+                Ajukan Layanan (Menunggu Persetujuan Admin)
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <!-- Katalog Layanan / Layanan Saya -->
@@ -457,8 +487,10 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-2 pr-3">Nama</th>
+                  <th class="py-2 pr-3">Nama (KTP)</th>
                   <th class="py-2 pr-3">Email</th>
+                  <th class="py-2 pr-3">NIK</th>
+                  <th class="py-2 pr-3">ID SIAPkerja</th>
                   <th class="py-2 pr-3">Peran</th>
                   <th class="py-2 pr-3">Status Mitra</th>
                   <th class="py-2">Aksi Admin</th>
@@ -757,6 +789,54 @@
     let allOrders = [];
     let allReviews = [];
     let allProfiles = [];
+
+    function canMitraCreateService(profile = currentProfile) {
+      return Boolean(
+        profile &&
+        profile.role === "mitra" &&
+        profile.mitra_verified === true &&
+        !profile.mitra_suspended
+      );
+    }
+
+    function toggleMitraRegistrationFields() {
+      const roleSelect = document.getElementById("regRole");
+      const mitraFields = document.getElementById("mitraKtpFields");
+      const nameLabel = document.getElementById("regNameLabel");
+      const nameInput = document.getElementById("regName");
+      const nikInput = document.getElementById("regNik");
+      const siapkerjaInput = document.getElementById("regSiapkerjaId");
+
+      const isMitra = roleSelect?.value === "mitra";
+      mitraFields?.classList.toggle("hidden", !isMitra);
+
+      if (nameLabel) {
+        nameLabel.innerHTML = isMitra
+          ? `Nama Lengkap Sesuai KTP <span class="text-rose-600">*</span>`
+          : "Nama Lengkap";
+      }
+      if (nameInput) {
+        nameInput.placeholder = isMitra
+          ? "Contoh: Budi Santoso (sesuai KTP)"
+          : "Contoh: Budi Santoso";
+      }
+      if (nikInput) {
+        nikInput.required = isMitra;
+        if (!isMitra) nikInput.value = "";
+      }
+      if (siapkerjaInput) {
+        siapkerjaInput.required = isMitra;
+        if (!isMitra) siapkerjaInput.value = "";
+      }
+    }
+
+    function normalizeNik(rawNik) {
+      return String(rawNik || "").replace(/\D/g, "");
+    }
+
+    function isValidNik(nik) {
+      return /^[0-9]{16}$/.test(nik);
+    }
 
     function getServiceApprovalStatus(service) {
       const raw = String(service?.approval_status || "").trim().toLowerCase();
@@ -1153,10 +1233,10 @@
         ? "Edit Profil Mitra Usaha"
         : "Edit Profil Pembeli";
       document.getElementById("editProfileModalSubtitle").textContent = isMitra
-        ? "Perbarui nama usaha, nomor WhatsApp, dan lokasi layanan Anda."
+        ? "Perbarui nama sesuai KTP, nomor WhatsApp, dan lokasi layanan Anda."
         : "Perbarui nama lengkap, nomor WhatsApp, dan alamat kunjungan Anda.";
       document.getElementById("editProfileNameLabel").textContent = isMitra
-        ? "Nama Usaha / Nama Lengkap"
+        ? "Nama Lengkap Sesuai KTP"
         : "Nama Lengkap";
 
       document.getElementById("editProfileName").value = currentProfile.full_name || "";
@@ -1345,6 +1425,7 @@
         regForm.classList.remove("hidden");
         tabRegister.className = "flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700";
         tabLogin.className = "flex-1 pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+        toggleMitraRegistrationFields();
       }
     }
 
@@ -1375,10 +1456,27 @@
       e.preventDefault();
       const fullName = document.getElementById("regName").value.trim();
       const role = document.getElementById("regRole").value;
+      const nik = normalizeNik(document.getElementById("regNik").value);
+      const siapkerjaId = document.getElementById("regSiapkerjaId").value.trim();
       const email = document.getElementById("regEmail").value.trim();
       const normalizedPhone = normalizeWhatsAppNumber(document.getElementById("regPhone").value);
       const cityAddress = document.getElementById("regAddress").value.trim();
       const password = document.getElementById("regPassword").value;
+
+      if (role === "mitra") {
+        if (!fullName) {
+          showAlert("Nama lengkap sesuai KTP wajib diisi untuk pendaftaran Mitra.", "error");
+          return;
+        }
+        if (!isValidNik(nik)) {
+          showAlert("NIK wajib diisi terdiri dari tepat 16 digit angka sesuai KTP.", "error");
+          return;
+        }
+        if (!siapkerjaId) {
+          showAlert("Nomor ID SIAPkerja wajib diisi untuk pendaftaran Mitra.", "error");
+          return;
+        }
+      }
 
       if (!isValidWhatsAppNumber(normalizedPhone)) {
         showAlert("Nomor WhatsApp tidak valid. Gunakan format seperti 081234567890 atau 6281234567890.", "error");
@@ -1397,7 +1495,12 @@
             full_name: fullName,
             role,
             phone: normalizedPhone,
-            city_address: cityAddress
+            city_address: cityAddress,
+            ...(role === "mitra" ? {
+              nik,
+              siapkerja_id: siapkerjaId,
+              mitra_verified: false
+            } : {})
           }
         }
       });
@@ -1410,10 +1513,35 @@
         return;
       }
 
+      if (role === "mitra" && data?.user?.id) {
+        await sb
+          .from("profiles")
+          .update({
+            full_name: fullName,
+            phone: normalizedPhone,
+            city_address: cityAddress,
+            nik,
+            siapkerja_id: siapkerjaId,
+            mitra_verified: false,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", data.user.id);
+      }
+
       if (data?.session) {
-        showAlert("Akun berhasil dibuat dan Anda telah masuk.", "success");
+        showAlert(
+          role === "mitra"
+            ? "Akun Mitra berhasil dibuat. Akun Anda menunggu verifikasi Admin sebelum dapat membuat layanan."
+            : "Akun berhasil dibuat dan Anda telah masuk.",
+          "success"
+        );
       } else {
-        showAlert("Akun berhasil didaftarkan. Silakan masuk menggunakan email dan kata sandi Anda.", "info");
+        showAlert(
+          role === "mitra"
+            ? "Akun Mitra berhasil didaftarkan. Setelah konfirmasi email & masuk, akun harus diverifikasi Admin sebelum dapat membuat layanan."
+            : "Akun berhasil didaftarkan. Silakan masuk menggunakan email dan kata sandi Anda.",
+          "info"
+        );
         switchAuthTab("login");
       }
     }
@@ -1438,6 +1566,18 @@
         showAlert("Gagal memuat profil: " + error.message, "error");
         return null;
       }
+
+      if (data?.role === "mitra") {
+        const meta = currentUser.user_metadata || {};
+        const patch = {};
+        if (!data.nik && meta.nik) patch.nik = normalizeNik(meta.nik);
+        if (!data.siapkerja_id && meta.siapkerja_id) patch.siapkerja_id = String(meta.siapkerja_id).trim();
+        if (Object.keys(patch).length > 0) {
+          await sb.from("profiles").update(patch).eq("id", currentUser.id);
+          Object.assign(data, patch);
+        }
+      }
+
       currentProfile = data;
       return data;
     }
@@ -1467,26 +1607,46 @@
       appSection.classList.remove("hidden");
 
       const displayWa = normalizeWhatsAppNumber(currentProfile.phone) || currentProfile.phone || "-";
+      const mitraIdentityText = currentProfile.role === "mitra"
+        ? ` • NIK: ${currentProfile.nik || "-"} • ID SIAPkerja: ${currentProfile.siapkerja_id || "-"}`
+        : "";
+
       document.getElementById("profileNameDisplay").textContent = currentProfile.full_name;
       document.getElementById("profileRoleBadge").textContent = currentProfile.role;
       document.getElementById("profileMetaDisplay").textContent =
-        `WA: ${displayWa} • Lokasi: ${currentProfile.city_address || "-"}`;
+        `WA: ${displayWa} • Lokasi: ${currentProfile.city_address || "-"}${mitraIdentityText}`;
 
       const verBadge = document.getElementById("profileVerifiedBadge");
-      if (currentProfile.role === "mitra" && currentProfile.mitra_verified) {
-        verBadge.classList.remove("hidden");
-      } else {
-        verBadge.classList.add("hidden");
-      }
+      const pendBadge = document.getElementById("profilePendingBadge");
+      const isMitra = currentProfile.role === "mitra";
+      const isVerifiedMitra = canMitraCreateService(currentProfile);
+
+      verBadge.classList.toggle("hidden", !(isMitra && currentProfile.mitra_verified && !currentProfile.mitra_suspended));
+      pendBadge.classList.toggle("hidden", !(isMitra && !isVerifiedMitra));
 
       const canEditOwnProfile = ["mitra", "pembeli"].includes(currentProfile.role);
       document.getElementById("btnOpenEditProfile").classList.toggle("hidden", !canEditOwnProfile);
 
-      document.getElementById("mitraAddServicePanel").classList.toggle("hidden", currentProfile.role !== "mitra");
+      document.getElementById("mitraAddServicePanel").classList.toggle("hidden", !isMitra);
       document.getElementById("adminPanel").classList.toggle("hidden", currentProfile.role !== "admin");
 
-      if (currentProfile.role === "mitra" && currentProfile.phone) {
-        document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
+      if (isMitra) {
+        const noticeEl = document.getElementById("mitraVerificationNotice");
+        const noticeDescEl = document.getElementById("mitraVerificationNoticeDesc");
+        const formWrapEl = document.getElementById("mitraCreateServiceFormWrap");
+
+        noticeEl.classList.toggle("hidden", isVerifiedMitra);
+        formWrapEl.classList.toggle("hidden", !isVerifiedMitra);
+
+        if (!isVerifiedMitra && noticeDescEl) {
+          noticeDescEl.textContent = currentProfile.mitra_suspended
+            ? "Akun Mitra Anda sedang ditangguhkan oleh Admin. Hubungi Admin untuk pemulihan akun."
+            : "Akun Mitra Anda sedang menunggu verifikasi Admin (NIK & ID SIAPkerja). Setelah diverifikasi, Anda baru dapat membuat layanan jasa.";
+        }
+
+        if (currentProfile.phone) {
+          document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
+        }
       }
     }
 
@@ -1639,7 +1799,9 @@
       if (!sorted.length) {
         grid.innerHTML = `<div class="col-span-full bg-white/90 border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
           ${isMitra
-            ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Silakan tambah layanan baru pada form di atas."
+            ? (canMitraCreateService(currentProfile)
+              ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Silakan tambah layanan baru pada form di atas."
+              : "Belum ada layanan. Akun Mitra Anda harus diverifikasi Admin terlebih dahulu sebelum dapat membuat layanan.")
             : "Belum ada layanan yang sesuai dengan filter saat ini."}
         </div>`;
         return;
@@ -1795,7 +1957,10 @@
 
     async function handleCreateService(e) {
       e.preventDefault();
-      if (!currentProfile || currentProfile.role !== "mitra") return;
+      if (!canMitraCreateService(currentProfile)) {
+        showAlert("Akun Mitra belum diverifikasi Admin. Anda tidak dapat membuat layanan sebelum diverifikasi.", "error");
+        return;
+      }
 
       const normalizedWa = normalizeWhatsAppNumber(document.getElementById("srvWa").value);
       if (!isValidWhatsAppNumber(normalizedWa)) {
@@ -2175,6 +2340,8 @@
         <tr>
           <td class="py-2.5 pr-3 font-semibold text-slate-800">${escapeHtml(p.full_name)}</td>
           <td class="py-2.5 pr-3 text-slate-600">${escapeHtml(p.email)}</td>
+          <td class="py-2.5 pr-3 font-mono text-slate-700">${escapeHtml(p.nik || "-")}</td>
+          <td class="py-2.5 pr-3 text-slate-700">${escapeHtml(p.siapkerja_id || "-")}</td>
           <td class="py-2.5 pr-3 uppercase font-semibold text-xs">${escapeHtml(p.role)}</td>
           <td class="py-2.5 pr-3">
             ${p.role === "mitra" ? (
@@ -2182,7 +2349,7 @@
                 ? `<span class="text-rose-700 font-semibold">Ditangguhkan</span>`
                 : p.mitra_verified
                   ? `<span class="text-emerald-700 font-semibold">Terverifikasi</span>`
-                  : `<span class="text-amber-700 font-semibold">Belum Diverifikasi</span>`
+                  : `<span class="text-amber-700 font-semibold">Menunggu Verifikasi</span>`
             ) : "-"}
           </td>
           <td class="py-2.5 flex flex-wrap gap-1.5">
@@ -2212,6 +2379,7 @@
 
     async function initAuthListener() {
       renderCategorySelects();
+      toggleMitraRegistrationFields();
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       if (currentUser) {
