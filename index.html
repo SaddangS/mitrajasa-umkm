@@ -416,11 +416,30 @@
         <div id="ordersList" class="space-y-3"></div>
       </div>
 
-      <!-- Panel Khusus Admin: Verifikasi Mitra & Moderasi -->
+      <!-- Panel Khusus Admin: Kategori, Verifikasi Mitra & Moderasi -->
       <div id="adminPanel" class="menu-bg-subtle hidden border border-amber-200 rounded-2xl p-6 space-y-6">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">Panel Admin</span>
-          <h2 class="text-lg font-bold text-slate-900 mt-2">Manajemen Pengguna & Moderasi Layanan</h2>
+          <h2 class="text-lg font-bold text-slate-900 mt-2">Manajemen Kategori, Pengguna & Moderasi Layanan</h2>
+        </div>
+
+        <!-- Tambah & Kelola Kategori Jasa Layanan -->
+        <div class="bg-white/90 rounded-xl border border-slate-200/80 p-4 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Tambah Kategori Jasa Layanan</h3>
+            <p class="text-xs text-slate-500">Kategori baru akan langsung muncul pada pilihan jasa Mitra dan filter katalog.</p>
+          </div>
+
+          <form onsubmit="handleAddCategory(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newCategoryName" type="text" required placeholder="Contoh: Service Pompa Air / Perbaikan Kulkas"
+              class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" id="btnAddCategory"
+              class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+              + Tambah Kategori
+            </button>
+          </form>
+
+          <div id="adminCategoriesList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
         <div>
@@ -701,6 +720,14 @@
     const SUPABASE_URL = "https://sehjksignhtyyqmacnyg.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O9nnviQas6OzfL-IzYskYg_PltipxBg";
 
+    const DEFAULT_CATEGORIES = [
+      "Perbaikan AC",
+      "Perbaikan Kelistrikan",
+      "Perbaikan Komputer",
+      "Pembuatan Furniture",
+      "Pengelasan"
+    ];
+
     if (!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes("TEMPELKAN_")) {
       window.addEventListener("DOMContentLoaded", () => {
         showAlert(
@@ -716,10 +743,127 @@
     let currentProfile = null;
     let isPasswordRecoveryMode = false;
     let refreshSeq = 0;
+    let allCategories = [];
     let allServices = [];
     let allOrders = [];
     let allReviews = [];
     let allProfiles = [];
+
+    function getCategoryNames() {
+      const fromDb = (allCategories || []).map(c => String(c.name || "").trim()).filter(Boolean);
+      const fromServices = (allServices || []).map(s => String(s.category || "").trim()).filter(Boolean);
+      return [...new Set([...fromDb, ...DEFAULT_CATEGORIES, ...fromServices])];
+    }
+
+    function renderCategorySelects() {
+      const names = getCategoryNames();
+      const srvSelect = document.getElementById("srvCategory");
+      const editSrvSelect = document.getElementById("editSrvCategory");
+      const filterSelect = document.getElementById("filterCategory");
+
+      const prevSrvVal = srvSelect?.value;
+      const prevEditVal = editSrvSelect?.value;
+      const prevFilterVal = filterSelect?.value || "ALL";
+
+      if (srvSelect) {
+        srvSelect.innerHTML = names.map(name =>
+          `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+        ).join("");
+        if (prevSrvVal && names.includes(prevSrvVal)) srvSelect.value = prevSrvVal;
+      }
+
+      if (editSrvSelect) {
+        editSrvSelect.innerHTML = names.map(name =>
+          `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+        ).join("");
+        if (prevEditVal && names.includes(prevEditVal)) editSrvSelect.value = prevEditVal;
+      }
+
+      if (filterSelect) {
+        filterSelect.innerHTML = `<option value="ALL">Semua Kategori</option>` + names.map(name =>
+          `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+        ).join("");
+        filterSelect.value = (prevFilterVal === "ALL" || names.includes(prevFilterVal)) ? prevFilterVal : "ALL";
+      }
+    }
+
+    function renderAdminCategories() {
+      const container = document.getElementById("adminCategoriesList");
+      if (!container) return;
+
+      if (!allCategories.length) {
+        container.innerHTML = `<span class="text-xs text-slate-500">Belum ada baris di tabel <code>categories</code> (memakai daftar bawaan).</span>`;
+        return;
+      }
+
+      container.innerHTML = allCategories.map(cat => {
+        const usedCount = allServices.filter(s => s.category === cat.name).length;
+        return `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="text-[11px] text-amber-700">(${usedCount} jasa)</span>
+            ${usedCount === 0 ? `
+              <button type="button" onclick="handleDeleteCategory('${escapeHtml(cat.id)}', '${escapeHtml(cat.name)}')"
+                class="text-rose-700 hover:text-rose-900 font-bold leading-none" title="Hapus kategori">✕</button>
+            ` : ""}
+          </span>
+        `;
+      }).join("");
+    }
+
+    async function handleAddCategory(e) {
+      e.preventDefault();
+      if (!currentProfile || currentProfile.role !== "admin") {
+        showAlert("Hanya Admin yang dapat menambahkan kategori.", "error");
+        return;
+      }
+
+      const input = document.getElementById("newCategoryName");
+      const btn = document.getElementById("btnAddCategory");
+      const rawName = input.value.trim().replace(/\s+/g, " ");
+      if (!rawName) return;
+
+      const exists = getCategoryNames().some(n => n.toLowerCase() === rawName.toLowerCase());
+      if (exists) {
+        showAlert(`Kategori "${rawName}" sudah tersedia.`, "info");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const { error } = await sb.from("categories").insert({ name: rawName });
+        if (error) {
+          showAlert("Gagal menambah kategori: " + error.message, "error");
+          return;
+        }
+        input.value = "";
+        showAlert(`Kategori "${rawName}" berhasil ditambahkan.`, "success");
+        await refreshAllData();
+      } catch (err) {
+        showAlert("Gagal menambah kategori: " + (err?.message || "Terjadi kesalahan."), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Tambah Kategori";
+      }
+    }
+
+    async function handleDeleteCategory(categoryId, categoryName) {
+      if (!currentProfile || currentProfile.role !== "admin") return;
+      const usedCount = allServices.filter(s => s.category === categoryName).length;
+      if (usedCount > 0) {
+        showAlert(`Kategori "${categoryName}" masih dipakai ${usedCount} layanan.`, "info");
+        return;
+      }
+
+      const { error } = await sb.from("categories").delete().eq("id", categoryId);
+      if (error) showAlert("Gagal menghapus kategori: " + error.message, "error");
+      else {
+        showAlert(`Kategori "${categoryName}" dihapus.`, "success");
+        await refreshAllData();
+      }
+    }
 
     function normalizeWhatsAppNumber(rawPhone) {
       let digits = String(rawPhone || "").replace(/[^0-9]/g, "");
@@ -838,7 +982,7 @@
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-100 text-amber-900 border border-amber-200",
           workspaceTag: "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md mb-1.5 bg-amber-100 text-amber-900 border border-amber-200",
-          workspaceTagText: "🛡 Pusat Kendali Admin • Verifikasi & Moderasi",
+          workspaceTagText: "🛡 Pusat Kendali Admin • Kategori, Verifikasi & Moderasi",
           bannerCard: "menu-bg-subtle border border-amber-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 transition-colors duration-200",
           editProfileBtn: "hidden",
           saveProfileBtn: "px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold",
@@ -1308,13 +1452,16 @@
       if (seq !== refreshSeq) return;
       renderSessionUI();
 
-      const [srvRes, ordRes, revRes] = await Promise.all([
+      const [catRes, srvRes, ordRes, revRes] = await Promise.all([
+        sb.from("categories").select("*").order("name", { ascending: true }),
         sb.from("services").select("*").order("created_at", { ascending: false }),
         sb.from("orders").select("*").order("created_at", { ascending: false }),
         sb.from("reviews").select("*").order("created_at", { ascending: false })
       ]);
 
       if (seq !== refreshSeq) return;
+
+      allCategories = catRes.error ? [] : (catRes.data || []);
 
       if (srvRes.error) showAlert("Gagal memuat layanan: " + srvRes.error.message, "error");
       else allServices = srvRes.data || [];
@@ -1325,7 +1472,10 @@
       if (revRes.error) showAlert("Gagal memuat ulasan: " + revRes.error.message, "error");
       else allReviews = revRes.data || [];
 
+      renderCategorySelects();
+
       if (currentProfile?.role === "admin") {
+        renderAdminCategories();
         const profRes = await sb.from("profiles").select("*").order("created_at", { ascending: false });
         if (seq !== refreshSeq) return;
         if (!profRes.error) {
@@ -1486,6 +1636,7 @@
     function openEditServiceModal(serviceId) {
       const srv = allServices.find(item => String(item.id) === String(serviceId));
       if (!srv) return;
+      renderCategorySelects();
       document.getElementById("editSrvId").value = srv.id;
       document.getElementById("editSrvCategory").value = srv.category;
       document.getElementById("editSrvTitle").value = srv.title;
@@ -1840,6 +1991,7 @@
     }
 
     async function initAuthListener() {
+      renderCategorySelects();
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       if (currentUser) {
