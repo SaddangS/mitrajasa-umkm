@@ -202,12 +202,14 @@
         </form>
       </div>
 
-      <!-- Katalog Layanan -->
+      <!-- Katalog Layanan / Layanan Saya -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Katalog Layanan Jasa</h2>
-            <p class="text-xs text-slate-500">Data langsung dari tabel <code class="bg-slate-100 px-1 rounded">services</code> di Supabase.</p>
+            <h2 id="servicesSectionTitle" class="text-lg font-bold text-slate-900">Katalog Layanan Jasa</h2>
+            <p id="servicesSectionSubtitle" class="text-xs text-slate-500">
+              Data langsung dari tabel <code class="bg-slate-100 px-1 rounded">services</code> di Supabase.
+            </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <select id="filterCategory" onchange="renderServices()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
@@ -832,13 +834,33 @@
 
     function renderServices() {
       const grid = document.getElementById("servicesGrid");
+      const titleEl = document.getElementById("servicesSectionTitle");
+      const subtitleEl = document.getElementById("servicesSectionSubtitle");
+      const searchInput = document.getElementById("searchService");
       const cat = document.getElementById("filterCategory").value;
-      const q = document.getElementById("searchService").value.trim().toLowerCase();
+      const q = searchInput.value.trim().toLowerCase();
+
+      const isMitra = currentProfile && currentProfile.role === "mitra";
+
+      if (titleEl && subtitleEl && searchInput) {
+        if (isMitra) {
+          titleEl.textContent = "Layanan Saya";
+          subtitleEl.textContent = "Menampilkan khusus layanan jasa yang Anda buat dan kelola sendiri.";
+          searchInput.placeholder = "Cari layanan saya...";
+        } else {
+          titleEl.textContent = "Katalog Layanan Jasa";
+          subtitleEl.innerHTML = `Data langsung dari tabel <code class="bg-slate-100 px-1 rounded">services</code> di Supabase.`;
+          searchInput.placeholder = "Cari layanan atau mitra...";
+        }
+      }
 
       const filtered = allServices.filter(s => {
+        if (isMitra && s.mitra_id !== currentProfile.id) return false;
         if (cat !== "ALL" && s.category !== cat) return false;
         if (q) {
-          const hay = `${s.title} ${s.mitra_name} ${s.category} ${s.description}`.toLowerCase();
+          const hay = isMitra
+            ? `${s.title} ${s.category} ${s.description}`.toLowerCase()
+            : `${s.title} ${s.mitra_name} ${s.category} ${s.description}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -846,7 +868,9 @@
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
-          Belum ada layanan yang sesuai dengan filter saat ini.
+          ${isMitra
+            ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Silakan tambah layanan baru pada form di atas."
+            : "Belum ada layanan yang sesuai dengan filter saat ini."}
         </div>`;
         return;
       }
