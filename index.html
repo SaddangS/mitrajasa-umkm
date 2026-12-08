@@ -435,6 +435,15 @@
               <option value="Pembuatan Furniture">Pembuatan Furniture</option>
               <option value="Pengelasan">Pengelasan</option>
             </select>
+
+            <!-- Sort Lokasi / Alamat Khusus Menu Pembeli -->
+            <select id="sortBuyerLocation" onchange="renderServices()" class="hidden px-3 py-2 rounded-lg border border-sky-300 text-xs font-semibold text-sky-950 bg-sky-50/90">
+              <option value="DEFAULT">Lokasi: Urutan Default</option>
+              <option value="LOCATION_MATCH">Lokasi: Terdekat / Sesuai Saya</option>
+              <option value="LOCATION_ASC">Lokasi / Alamat (A - Z)</option>
+              <option value="LOCATION_DESC">Lokasi / Alamat (Z - A)</option>
+            </select>
+
             <select id="sortService" onchange="renderServices()" class="hidden px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white/95">
               <option value="DEFAULT">Urutkan: Terbaru</option>
               <option value="MITRA_ASC">Mitra (A - Z)</option>
@@ -444,6 +453,7 @@
               <option value="PRICE_ASC">Harga (Termurah ke Termahal)</option>
               <option value="PRICE_DESC">Harga (Termahal ke Termurah)</option>
             </select>
+
             <input id="searchService" oninput="renderServices()" type="text" placeholder="Cari layanan atau mitra..."
               class="px-3 py-2 rounded-lg border border-slate-300 text-xs w-52 bg-white/95" />
           </div>
@@ -1724,6 +1734,8 @@
           allProfiles = profRes.data || [];
           renderAdminProfiles();
         }
+      } else {
+        allProfiles = [];
       }
 
       if (seq !== refreshSeq) return;
@@ -1738,11 +1750,68 @@
       return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
-    function sortServicesList(items, sortMode) {
+    function getServiceLocation(service) {
+      const direct = [
+        service?.city_address,
+        service?.mitra_address,
+        service?.location,
+        service?.address
+      ].map(v => String(v || "").trim()).find(Boolean);
+
+      if (direct) return direct;
+
+      if (service?.mitra_id && allProfiles.length) {
+        const mitraProf = allProfiles.find(p => String(p.id) === String(service.mitra_id));
+        if (mitraProf?.city_address) return String(mitraProf.city_address).trim();
+      }
+
+      return "";
+    }
+
+    function getLocationMatchScore(serviceLoc, buyerLoc) {
+      const sLoc = String(serviceLoc || "").trim().toLowerCase();
+      const bLoc = String(buyerLoc || "").trim().toLowerCase();
+      if (!sLoc || !bLoc) return 0;
+      if (sLoc === bLoc) return 3;
+      if (sLoc.includes(bLoc) || bLoc.includes(sLoc)) return 2;
+
+      const tokens = bLoc.split(/[\s,\/\-•]+/).map(t => t.trim()).filter(t => t.length >= 3);
+      if (tokens.some(tok => sLoc.includes(tok))) return 1;
+      return 0;
+    }
+
+    function sortServicesList(items, sortMode, buyerLocation = "") {
       const arr = [...items];
       const collator = new Intl.Collator("id", { sensitivity: "base", numeric: true });
 
       switch (sortMode) {
+        case "LOCATION_MATCH":
+          return arr.sort((a, b) => {
+            const locA = getServiceLocation(a);
+            const locB = getServiceLocation(b);
+            const scoreA = getLocationMatchScore(locA, buyerLocation);
+            const scoreB = getLocationMatchScore(locB, buyerLocation);
+            if (scoreB !== scoreA) return scoreB - scoreA;
+            if (locA && !locB) return -1;
+            if (!locA && locB) return 1;
+            return collator.compare(locA, locB) || collator.compare(a.title || "", b.title || "");
+          });
+        case "LOCATION_ASC":
+          return arr.sort((a, b) => {
+            const locA = getServiceLocation(a);
+            const locB = getServiceLocation(b);
+            if (locA && !locB) return -1;
+            if (!locA && locB) return 1;
+            return collator.compare(locA, locB) || collator.compare(a.title || "", b.title || "");
+          });
+        case "LOCATION_DESC":
+          return arr.sort((a, b) => {
+            const locA = getServiceLocation(a);
+            const locB = getServiceLocation(b);
+            if (locA && !locB) return -1;
+            if (!locA && locB) return 1;
+            return collator.compare(locB, locA) || collator.compare(a.title || "", b.title || "");
+          });
         case "MITRA_ASC":
           return arr.sort((a, b) =>
             collator.compare(a.mitra_name || "", b.mitra_name || "") ||
@@ -1784,6 +1853,7 @@
       const subtitleEl = document.getElementById("servicesSectionSubtitle");
       const searchInput = document.getElementById("searchService");
       const sortSelect = document.getElementById("sortService");
+      const buyerSortSelect = document.getElementById("sortBuyerLocation");
       const cat = document.getElementById("filterCategory").value;
       const q = searchInput.value.trim().toLowerCase();
 
@@ -1794,6 +1864,9 @@
 
       if (sortSelect) {
         sortSelect.classList.toggle("hidden", !isAdmin);
+      }
+      if (buyerSortSelect) {
+        buyerSortSelect.classList.toggle("hidden", !isPembeli);
       }
 
       if (titleEl && subtitleEl && searchInput) {
@@ -1808,12 +1881,13 @@
         } else {
           titleEl.textContent = "Katalog Layanan Jasa";
           subtitleEl.innerHTML = `Layanan yang telah disetujui Admin dari tabel <code class="bg-white/90 px-1 rounded">services</code>.`;
-          searchInput.placeholder = "Cari layanan atau mitra...";
+          searchInput.placeholder = "Cari layanan, mitra, atau lokasi...";
         }
       }
 
       const filtered = allServices.filter(s => {
         const approvalStatus = getServiceApprovalStatus(s);
+        const loc = getServiceLocation(s);
 
         if (isMitra && s.mitra_id !== currentProfile.id) return false;
         if (isPembeli && (approvalStatus !== "approved" || !s.is_active || s.is_moderated)) {
@@ -1823,14 +1897,17 @@
         if (q) {
           const hay = isMitra
             ? `${s.title} ${s.category} ${s.description}`.toLowerCase()
-            : `${s.title} ${s.mitra_name} ${s.category} ${s.description}`.toLowerCase();
+            : `${s.title} ${s.mitra_name} ${s.category} ${s.description} ${loc}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      const activeSortMode = isAdmin && sortSelect ? sortSelect.value : "DEFAULT";
-      const sorted = sortServicesList(filtered, activeSortMode);
+      const activeSortMode = isAdmin && sortSelect
+        ? sortSelect.value
+        : (isPembeli && buyerSortSelect ? buyerSortSelect.value : "DEFAULT");
+
+      const sorted = sortServicesList(filtered, activeSortMode, currentProfile?.city_address || "");
 
       if (!sorted.length) {
         grid.innerHTML = `<div class="col-span-full bg-white/90 border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
@@ -1848,6 +1925,8 @@
         const approvalStatus = getServiceApprovalStatus(s);
         const approvalBadge = getApprovalBadgeMeta(approvalStatus);
         const isOwner = currentProfile && s.mitra_id === currentProfile.id;
+        const serviceLocation = getServiceLocation(s);
+        const isSameLocAsBuyer = isPembeli && serviceLocation && getLocationMatchScore(serviceLocation, currentProfile?.city_address || "") > 0;
 
         return `
           <div class="${theme.serviceCard}">
@@ -1869,6 +1948,12 @@
 
               <h3 class="font-bold text-slate-900 text-base">${escapeHtml(s.title)}</h3>
               <p class="text-xs text-slate-500">Mitra: <strong class="text-slate-700">${escapeHtml(s.mitra_name)}</strong></p>
+              ${serviceLocation ? `
+                <p class="text-xs text-slate-600 flex items-center gap-1.5 flex-wrap">
+                  <span>📍 ${escapeHtml(serviceLocation)}</span>
+                  ${isSameLocAsBuyer ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Sesuai lokasi Anda</span>` : ""}
+                </p>
+              ` : ""}
               <p class="text-xs text-slate-600 line-clamp-3">${escapeHtml(s.description)}</p>
               <div class="text-xs text-slate-500 pt-1">
                 <span>⏱ ${escapeHtml(s.duration)}</span> • <span>🛡 ${escapeHtml(s.warranty)}</span>
