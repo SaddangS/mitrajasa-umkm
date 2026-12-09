@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Torang Baku Bantu UMKM — Layanan Perbaikan & Jasa Lokal Maluku Utara</title>
+  <title>TORABANTU — Layanan Perbaikan & Jasa Lokal Maluku Utara</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23ffffff'/%3E%3Cpath d='M13 62 A47 47 0 0 1 107 58' fill='none' stroke='%23EC6830' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M107 62 A47 47 0 0 1 13 66' fill='none' stroke='%23234E8E' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M44 26 H76 L81 36 H39 Z' fill='%23234E8E'/%3E%3Crect x='46' y='36' width='4' height='9' fill='%23234E8E'/%3E%3Crect x='70' y='36' width='4' height='9' fill='%23234E8E'/%3E%3Cpath d='M30 56 C38 46 52 46 62 52 L78 68 C82 72 78 78 73 75 L61 65 L52 74 L30 62 Z' fill='%23EC6830'/%3E%3Cpath d='M90 56 C82 46 66 46 56 54 L47 63 C44 66 48 71 53 68 L62 60 L77 74 C82 77 88 73 90 64 Z' fill='%23234E8E'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -59,13 +60,33 @@
 
   <!-- Navbar -->
   <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30 transition-colors duration-200">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div id="brandLogoBox" class="w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200">
-          MJ
+        <div id="brandLogoBox" class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-slate-200 transition-colors duration-200">
+          <svg viewBox="0 0 120 120" class="w-9 h-9 block" role="img" aria-label="Logo TORABANTU">
+            <circle cx="60" cy="60" r="56" fill="#FFFFFF" />
+            <path d="M 13 63 A 47 47 0 0 1 107 57" fill="none" stroke="#EC6830" stroke-width="8.5" stroke-linecap="round" />
+            <path d="M 107 63 A 47 47 0 0 1 13 68" fill="none" stroke="#234E8E" stroke-width="8.5" stroke-linecap="round" />
+            <path d="M 43 24 H 77 L 82 33 H 38 Z" fill="#234E8E" />
+            <path d="M 38 33 H 47 V 37 A 4.5 4.5 0 0 1 38 37 Z" fill="#234E8E" />
+            <path d="M 47 33 H 56 V 37 A 4.5 4.5 0 0 1 47 37 Z" fill="#EC6830" />
+            <path d="M 56 33 H 64 V 37 A 4 4 0 0 1 56 37 Z" fill="#234E8E" />
+            <path d="M 64 33 H 73 V 37 A 4.5 4.5 0 0 1 64 37 Z" fill="#EC6830" />
+            <path d="M 73 33 H 82 V 37 A 4.5 4.5 0 0 1 73 37 Z" fill="#234E8E" />
+            <rect x="44" y="39" width="4" height="9" rx="1" fill="#234E8E" />
+            <rect x="72" y="39" width="4" height="9" rx="1" fill="#234E8E" />
+            <path d="M 16 58 C 28 50, 44 48, 56 51 L 84 74 C 87 77, 83 82, 79 79 L 67 69 L 76 78 C 79 81, 75 86, 71 83 L 61 74 L 69 82 C 72 85, 68 90, 64 87 L 55 79 L 61 85 C 64 88, 60 92, 56 89 L 33 68 L 16 64 Z" fill="#EC6830" />
+            <path d="M 104 59 C 91 50, 72 47, 58 55 L 47 64 C 43 67, 48 73, 53 69 L 63 61 L 84 79 C 89 82, 95 77, 94 69 L 104 65 Z" fill="#234E8E" />
+            <rect x="33" y="69" width="6.5" height="12" rx="3.2" transform="rotate(38 36 75)" fill="#234E8E" />
+            <rect x="39" y="74" width="6.5" height="13" rx="3.2" transform="rotate(38 42 80)" fill="#234E8E" />
+            <rect x="45" y="79" width="6.5" height="13" rx="3.2" transform="rotate(38 48 85)" fill="#234E8E" />
+            <rect x="51" y="84" width="6.5" height="11" rx="3.2" transform="rotate(38 54 89)" fill="#234E8E" />
+          </svg>
         </div>
         <div>
-          <span class="font-bold text-lg text-slate-900 block leading-tight">Torang Baku Bantu UMKM</span>
+          <span class="font-extrabold text-lg tracking-wide block leading-tight">
+            <span class="text-[#EC6830]">TORA</span><span class="text-[#234E8E]">BANTU</span>
+          </span>
           <span id="brandSubtitle" class="text-xs text-emerald-700 font-medium">Layanan Perbaikan & Jasa Lokal Maluku Utara</span>
         </div>
       </div>
@@ -94,6 +115,31 @@
         <!-- Sisi Kiri: Nuansa Kepulauan, Laut & Rempah Maluku Utara -->
         <div class="lg:col-span-6 relative bg-gradient-to-b from-amber-50/75 via-teal-50/55 to-emerald-100/65 pt-8 px-6 sm:px-9 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80">
           <div class="relative z-10 space-y-3.5">
+            <div class="inline-flex items-center gap-2.5 bg-white/95 border border-slate-200/90 px-3 py-1.5 rounded-full shadow-xs">
+              <svg viewBox="0 0 120 120" class="w-8 h-8 shrink-0" role="img" aria-label="Logo TORABANTU">
+                <circle cx="60" cy="60" r="56" fill="#FFFFFF" />
+                <path d="M 13 63 A 47 47 0 0 1 107 57" fill="none" stroke="#EC6830" stroke-width="8.5" stroke-linecap="round" />
+                <path d="M 107 63 A 47 47 0 0 1 13 68" fill="none" stroke="#234E8E" stroke-width="8.5" stroke-linecap="round" />
+                <path d="M 43 24 H 77 L 82 33 H 38 Z" fill="#234E8E" />
+                <path d="M 38 33 H 47 V 37 A 4.5 4.5 0 0 1 38 37 Z" fill="#234E8E" />
+                <path d="M 47 33 H 56 V 37 A 4.5 4.5 0 0 1 47 37 Z" fill="#EC6830" />
+                <path d="M 56 33 H 64 V 37 A 4 4 0 0 1 56 37 Z" fill="#234E8E" />
+                <path d="M 64 33 H 73 V 37 A 4.5 4.5 0 0 1 64 37 Z" fill="#EC6830" />
+                <path d="M 73 33 H 82 V 37 A 4.5 4.5 0 0 1 73 37 Z" fill="#234E8E" />
+                <rect x="44" y="39" width="4" height="9" rx="1" fill="#234E8E" />
+                <rect x="72" y="39" width="4" height="9" rx="1" fill="#234E8E" />
+                <path d="M 16 58 C 28 50, 44 48, 56 51 L 84 74 C 87 77, 83 82, 79 79 L 67 69 L 76 78 C 79 81, 75 86, 71 83 L 61 74 L 69 82 C 72 85, 68 90, 64 87 L 55 79 L 61 85 C 64 88, 60 92, 56 89 L 33 68 L 16 64 Z" fill="#EC6830" />
+                <path d="M 104 59 C 91 50, 72 47, 58 55 L 47 64 C 43 67, 48 73, 53 69 L 63 61 L 84 79 C 89 82, 95 77, 94 69 L 104 65 Z" fill="#234E8E" />
+                <rect x="33" y="69" width="6.5" height="12" rx="3.2" transform="rotate(38 36 75)" fill="#234E8E" />
+                <rect x="39" y="74" width="6.5" height="13" rx="3.2" transform="rotate(38 42 80)" fill="#234E8E" />
+                <rect x="45" y="79" width="6.5" height="13" rx="3.2" transform="rotate(38 48 85)" fill="#234E8E" />
+                <rect x="51" y="84" width="6.5" height="11" rx="3.2" transform="rotate(38 54 89)" fill="#234E8E" />
+              </svg>
+              <span class="font-extrabold text-sm tracking-wider">
+                <span class="text-[#EC6830]">TORA</span><span class="text-[#234E8E]">BANTU</span>
+              </span>
+            </div>
+
             <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight">
               Torang Baku Bantu UMKM
             </h1>
@@ -236,7 +282,7 @@
               </div>
               <button type="submit" id="btnLoginSubmit"
                 class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-xs">
-                Masuk ke Aplikasi
+                Masuk ke TORABANTU
               </button>
             </form>
 
@@ -305,7 +351,7 @@
               </div>
               <button type="submit" id="btnRegisterSubmit"
                 class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-xs">
-                Buat Akun
+                Buat Akun TORABANTU
               </button>
             </form>
           </div>
@@ -1097,7 +1143,7 @@
         return {
           body: "bg-gradient-to-b from-amber-50/60 via-emerald-50/40 to-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white/95 border-b-2 border-emerald-600/80 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-emerald-700 text-amber-50 font-bold flex items-center justify-center shadow-xs ring-1 ring-amber-300/60 transition-colors duration-200",
+          logoBox: "w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-xs ring-2 ring-emerald-200 transition-colors duration-200",
           subtitle: "text-xs text-emerald-800 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-emerald-100 text-emerald-900 border border-emerald-200",
@@ -1122,7 +1168,7 @@
         return {
           body: "bg-gradient-to-b from-sky-50/65 via-teal-50/40 to-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white/95 border-b-2 border-teal-600/80 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center shadow-xs ring-1 ring-sky-200 transition-colors duration-200",
+          logoBox: "w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-xs ring-2 ring-sky-200 transition-colors duration-200",
           subtitle: "text-xs text-teal-700 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-sky-100 text-sky-900 border border-sky-200",
@@ -1147,7 +1193,7 @@
         return {
           body: "bg-slate-100/80 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
           header: "bg-white border-b-2 border-amber-500 sticky top-0 z-30 transition-colors duration-200",
-          logoBox: "w-9 h-9 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200",
+          logoBox: "w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-xs ring-2 ring-amber-200 transition-colors duration-200",
           subtitle: "text-xs text-amber-800 font-medium",
           headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase",
           roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-100 text-amber-900 border border-amber-200",
@@ -1171,7 +1217,7 @@
       return {
         body: "bg-slate-100/70 text-slate-800 min-h-screen flex flex-col transition-colors duration-200",
         header: "bg-white border-b border-slate-200 sticky top-0 z-30 transition-colors duration-200",
-        logoBox: "w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shadow-xs transition-colors duration-200",
+        logoBox: "w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-slate-200 transition-colors duration-200",
         subtitle: "text-xs text-emerald-700 font-medium",
         headerBadge: "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 uppercase",
         roleBadge: "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-slate-100 text-slate-700",
@@ -1484,7 +1530,7 @@
       const { error } = await sb.auth.signInWithPassword({ email, password });
 
       btn.disabled = false;
-      btn.textContent = "Masuk ke Aplikasi";
+      btn.textContent = "Masuk ke TORABANTU";
 
       if (error) {
         const msg = String(error.message || "").toLowerCase().includes("email not confirmed")
@@ -1556,7 +1602,7 @@
       });
 
       btn.disabled = false;
-      btn.textContent = "Buat Akun";
+      btn.textContent = "Buat Akun TORABANTU";
 
       if (error) {
         showAlert("Gagal mendaftar: " + error.message, "error");
