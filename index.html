@@ -398,7 +398,6 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Jasa/Layanan Yang Kamu Butuhkan</h2>
-            <p id="landingSuggestionsMeta" class="text-xs text-slate-600 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="landingSearchService" oninput="renderRandomLandingSuggestions(false)" type="text"
@@ -1112,7 +1111,6 @@
 
     function renderRandomLandingSuggestions(reshuffle = true) {
       const grid = document.getElementById("landingSuggestionsGrid");
-      const metaEl = document.getElementById("landingSuggestionsMeta");
       const searchInput = document.getElementById("landingSearchService");
       if (!grid) return;
 
@@ -1133,16 +1131,6 @@
         : shuffledLandingPool;
 
       const displayedItems = matchedPool.slice(0, 10);
-
-      if (metaEl) {
-        if (query) {
-          metaEl.textContent = matchedPool.length > 0
-            ? `Menampilkan ${displayedItems.length} dari ${matchedPool.length} layanan untuk "${searchInput.value.trim()}".`
-            : `Tidak ada layanan yang cocok dengan "${searchInput.value.trim()}".`;
-        } else {
-          metaEl.textContent = `Menampilkan ${displayedItems.length} rekomendasi layanan jasa lokal.`;
-        }
-      }
 
       if (!displayedItems.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
