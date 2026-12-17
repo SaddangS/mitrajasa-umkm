@@ -10,7 +10,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      /* Ganti nilai --menu-bg-img ke url("./nama-file.png") jika memakai file gambar lokal */
       --menu-bg-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 540' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F3F8E8'/%3E%3Cstop offset='100%25' stop-color='%23E7F5EE'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%237CE0D3'/%3E%3Cstop offset='100%25' stop-color='%2343B8AD'/%3E%3C/linearGradient%3E%3ClinearGradient id='sand' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F2DA7A'/%3E%3Cstop offset='100%25' stop-color='%23E2BE52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='540' fill='url(%23sky)'/%3E%3Cpath d='M0 245 Q150 205 310 245 T640 240 T980 248 T1200 238 L1200 355 L0 355 Z' fill='%23A8E6DC' opacity='0.65'/%3E%3Cpath d='M850 375 L1015 162 Q1030 146 1045 162 L1175 375 Z' fill='%23165B4D'/%3E%3Cpath d='M1002 182 Q1030 205 1058 182 L1045 162 Q1030 146 1015 162 Z' fill='%237D9A8E'/%3E%3Cpath d='M1030 154 L1030 375 L1175 375 L1045 162 Z' fill='%230F463B' opacity='0.5'/%3E%3Cpath d='M0 355 Q240 330 520 358 T1200 345 L1200 455 L0 455 Z' fill='url(%23sea)'/%3E%3Cpath d='M275 395 Q395 386 515 395' stroke='%23E8FFF9' stroke-width='4.5' fill='none' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M645 408 Q780 398 915 408' stroke='%23E8FFF9' stroke-width='4.5' fill='none' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M0 442 Q320 422 650 448 T1200 432 L1200 540 L0 540 Z' fill='url(%23sand)'/%3E%3Cpath d='M0 478 Q360 462 720 484 T1200 468 L1200 540 L0 540 Z' fill='%23D6AE3E' opacity='0.55'/%3E%3Cg transform='translate(68, 225)'%3E%3Cpath d='M48 255 Q34 155 14 55' stroke='%230F6E56' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cpath d='M48 255 Q52 140 56 28' stroke='%230F6E56' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cpath d='M48 255 Q72 165 102 88' stroke='%230F6E56' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='24' cy='108' rx='24' ry='10' transform='rotate(-26 24 108)' fill='%23E86A17'/%3E%3Cellipse cx='32' cy='154' rx='24' ry='10' transform='rotate(-18 32 154)' fill='%23F3A712'/%3E%3Cellipse cx='78' cy='146' rx='24' ry='10' transform='rotate(24 78 146)' fill='%23E86A17'/%3E%3Cellipse cx='90' cy='112' rx='22' ry='9.5' transform='rotate(32 90 112)' fill='%23E86A17'/%3E%3Ccircle cx='14' cy='50' r='9' fill='%238C1D18'/%3E%3Ccircle cx='56' cy='22' r='10' fill='%238C1D18'/%3E%3Ccircle cx='104' cy='82' r='9' fill='%238C1D18'/%3E%3C/g%3E%3Cg transform='translate(1015, 255)'%3E%3Cpath d='M45 225 Q30 135 12 45' stroke='%230F6E56' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cpath d='M45 225 Q68 145 98 72' stroke='%230F6E56' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='22' cy='96' rx='22' ry='9.5' transform='rotate(-22 22 96)' fill='%23E86A17'/%3E%3Cellipse cx='78' cy='118' rx='22' ry='9.5' transform='rotate(24 78 118)' fill='%23E86A17'/%3E%3Ccircle cx='11' cy='40' r='9' fill='%238C1D18'/%3E%3Ccircle cx='100' cy='66' r='9' fill='%238C1D18'/%3E%3C/g%3E%3Cg stroke='%234A8B7A' stroke-width='4.5' fill='none' opacity='0.9'%3E%3Cpolygon points='210,495 235,470 260,495 235,520'/%3E%3Cpolygon points='260,495 285,470 310,495 285,520'/%3E%3Cpolygon points='310,495 335,470 360,495 335,520'/%3E%3Cpolygon points='360,495 385,470 410,495 385,520'/%3E%3C/g%3E%3Cg stroke='%23B86B28' stroke-width='4.5' fill='none' opacity='0.9'%3E%3Cpolygon points='845,488 870,463 895,488 870,513'/%3E%3Cpolygon points='895,488 920,463 945,488 920,513'/%3E%3C/g%3E%3C/svg%3E");
       --menu-overlay-start: rgba(255, 255, 255, 0.72);
       --menu-overlay-end: rgba(255, 255, 255, 0.80);
@@ -442,80 +441,6 @@
         </div>
       </div>
 
-      <!-- Panel Khusus Mitra: Tambah Layanan Baru -->
-      <div id="mitraAddServicePanel" class="menu-bg-subtle hidden border border-emerald-200/90 rounded-2xl p-6 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <h2 class="text-lg font-bold text-emerald-950">Tambah Layanan Jasa Baru</h2>
-          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-200/80">
-            Mode Mitra Usaha
-          </span>
-        </div>
-
-        <!-- Pemberitahuan Jika Mitra Belum Diverifikasi Admin -->
-        <div id="mitraVerificationNotice" class="hidden mt-3 p-4 rounded-xl bg-amber-50/95 border border-amber-300 text-amber-950 space-y-1">
-          <p class="text-sm font-bold">Akun Mitra Belum Diverifikasi Admin</p>
-          <p id="mitraVerificationNoticeDesc" class="text-xs text-amber-900 leading-relaxed">
-            Anda belum dapat membuat layanan baru sebelum Admin memverifikasi data KTP, pelatihan, dan tahun pelatihan Anda.
-          </p>
-        </div>
-
-        <div id="mitraCreateServiceFormWrap">
-          <p class="text-xs text-slate-600 mb-4 mt-1">Layanan yang Anda ajukan akan berstatus <strong>Menunggu Persetujuan Admin</strong> dan tampil di katalog Pembeli setelah dikonfirmasi Admin.</p>
-          <form onsubmit="handleCreateService(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-              <select id="srvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="Perbaikan AC">Perbaikan AC</option>
-                <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
-                <option value="Perbaikan Komputer">Perbaikan Komputer</option>
-                <option value="Pembuatan Furniture">Pembuatan Furniture</option>
-                <option value="Pengelasan">Pengelasan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan</label>
-              <input id="srvTitle" type="text" required placeholder="Contoh: Cuci & Tambah Freon AC Split"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
-              <input id="srvPrice" type="number" min="0" required placeholder="85000"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Pengerjaan</label>
-              <input id="srvDuration" type="text" value="1-2 Jam" required
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
-              <input id="srvWarranty" type="text" value="Garansi 14 Hari" required
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan</label>
-              <input id="srvWa" type="text" required placeholder="081234567890 atau 6281234567890"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Alamat Layanan <span class="text-rose-600">*</span></label>
-              <input id="srvCityAddress" type="text" required placeholder="Contoh: Ternate / Jl. Pahlawan Revolusi, Gamalama"
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Layanan</label>
-              <textarea id="srvDesc" rows="2" required placeholder="Jelaskan cakupan pekerjaan, alat, atau ketentuan kunjungan..."
-                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-            </div>
-            <div class="md:col-span-3 flex justify-end">
-              <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
-                Ajukan Layanan (Menunggu Persetujuan Admin)
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
       <!-- Katalog Layanan / Layanan Saya -->
       <div id="servicesSectionContainer" class="menu-bg-subtle border border-slate-200 rounded-2xl p-6 space-y-4 transition-colors duration-200">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -531,11 +456,6 @@
           <div class="flex items-center gap-2 flex-wrap">
             <select id="filterCategory" onchange="renderServices()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white/95">
               <option value="ALL">Semua Kategori</option>
-              <option value="Perbaikan AC">Perbaikan AC</option>
-              <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
-              <option value="Perbaikan Komputer">Perbaikan Komputer</option>
-              <option value="Pembuatan Furniture">Pembuatan Furniture</option>
-              <option value="Pengelasan">Pengelasan</option>
             </select>
 
             <!-- Sort Lokasi / Alamat Berdasarkan Input Pembeli -->
@@ -559,6 +479,92 @@
           </div>
         </div>
         <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Panel Khusus Mitra: Tombol Buat Layanan & Form Tambah Layanan Baru (Di Bawah Layanan Saya) -->
+      <div id="mitraAddServicePanel" class="menu-bg-subtle hidden border border-emerald-200/90 rounded-2xl p-6 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-bold text-emerald-950">Ajukan Layanan Jasa Baru</h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-200/80">
+                Mode Mitra Usaha
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Tekan tombol <strong>Buat Layanan</strong> untuk membuka form ajuan layanan baru.
+            </p>
+          </div>
+          <button type="button" id="btnToggleCreateServiceForm" onclick="toggleCreateServiceForm()"
+            class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+            + Buat Layanan
+          </button>
+        </div>
+
+        <!-- Pemberitahuan Jika Mitra Belum Diverifikasi Admin -->
+        <div id="mitraVerificationNotice" class="hidden mt-4 p-4 rounded-xl bg-amber-50/95 border border-amber-300 text-amber-950 space-y-1">
+          <p class="text-sm font-bold">Akun Mitra Belum Diverifikasi Admin</p>
+          <p id="mitraVerificationNoticeDesc" class="text-xs text-amber-900 leading-relaxed">
+            Anda belum dapat membuat layanan baru sebelum Admin memverifikasi data KTP, pelatihan, dan tahun pelatihan Anda.
+          </p>
+        </div>
+
+        <!-- Form Ajuan Layanan (Tersembunyi Sampai Tombol Buat Layanan Ditekan) -->
+        <div id="mitraCreateServiceFormWrap" class="hidden mt-5 pt-4 border-t border-emerald-200/70">
+          <p class="text-xs text-slate-600 mb-4">Layanan yang Anda ajukan akan berstatus <strong>Menunggu Persetujuan Admin</strong> dan tampil di katalog Pembeli setelah dikonfirmasi Admin.</p>
+          <form onsubmit="handleCreateService(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-600">*</span></label>
+              <select id="srvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="" disabled selected>Pilih Kategori Layanan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan <span class="text-rose-600">*</span></label>
+              <input id="srvTitle" type="text" required placeholder="Contoh: Cuci & Tambah Freon AC Split"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp) <span class="text-rose-600">*</span></label>
+              <input id="srvPrice" type="number" min="0" required placeholder="85000"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Pengerjaan <span class="text-rose-600">*</span></label>
+              <input id="srvDuration" type="text" value="1-2 Jam" required
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi <span class="text-rose-600">*</span></label>
+              <input id="srvWarranty" type="text" value="Garansi 14 Hari" required
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan <span class="text-rose-600">*</span></label>
+              <input id="srvWa" type="text" required placeholder="081234567890 atau 6281234567890"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Alamat Layanan <span class="text-rose-600">*</span></label>
+              <input id="srvCityAddress" type="text" required placeholder="Contoh: Ternate / Jl. Pahlawan Revolusi, Gamalama"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Layanan <span class="text-rose-600">*</span></label>
+              <textarea id="srvDesc" rows="2" required placeholder="Jelaskan cakupan pekerjaan, alat, atau ketentuan kunjungan..."
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div class="md:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="setCreateServiceFormOpen(false)"
+                class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                Batal
+              </button>
+              <button type="submit" id="btnCreateServiceSubmit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+                Ajukan Layanan (Menunggu Persetujuan Admin)
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <!-- Daftar Pesanan -->
@@ -744,13 +750,7 @@
         <input type="hidden" id="editSrvId" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-          <select id="editSrvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-            <option value="Perbaikan AC">Perbaikan AC</option>
-            <option value="Perbaikan Kelistrikan">Perbaikan Kelistrikan</option>
-            <option value="Perbaikan Komputer">Perbaikan Komputer</option>
-            <option value="Pembuatan Furniture">Pembuatan Furniture</option>
-            <option value="Pengelasan">Pengelasan</option>
-          </select>
+          <select id="editSrvCategory" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
@@ -919,6 +919,7 @@
     let currentUser = null;
     let currentProfile = null;
     let isPasswordRecoveryMode = false;
+    let isCreateServiceFormOpen = false;
     let refreshSeq = 0;
     let allCategories = [];
     let allServices = [];
@@ -928,6 +929,30 @@
     let publicLandingServices = [];
     let selectedSuggestedService = null;
     const localServiceLocationCache = new Map();
+
+    function setCreateServiceFormOpen(open) {
+      isCreateServiceFormOpen = Boolean(open);
+      const formWrapEl = document.getElementById("mitraCreateServiceFormWrap");
+      const toggleBtn = document.getElementById("btnToggleCreateServiceForm");
+      const canCreate = canMitraCreateService(currentProfile);
+
+      if (formWrapEl) {
+        formWrapEl.classList.toggle("hidden", !(isCreateServiceFormOpen && canCreate));
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = (isCreateServiceFormOpen && canCreate)
+          ? "✕ Tutup Form Layanan"
+          : "+ Buat Layanan";
+      }
+    }
+
+    function toggleCreateServiceForm() {
+      if (!canMitraCreateService(currentProfile)) {
+        showAlert("Akun Mitra harus diverifikasi Admin terlebih dahulu sebelum dapat membuat layanan.", "error");
+        return;
+      }
+      setCreateServiceFormOpen(!isCreateServiceFormOpen);
+    }
 
     function getBuyerRegisterUrl() {
       const cleanBase = `${window.location.origin}${window.location.pathname}`;
@@ -953,9 +978,7 @@
             correctLevel: window.QRCode.CorrectLevel.M
           });
           return;
-        } catch (_) {
-          // Fallback ke pesan tautan jika library gagal me-render
-        }
+        } catch (_) {}
       }
 
       container.innerHTML = `<span class="text-[10px] text-center text-slate-500 px-1 leading-tight">QR siap saat terhubung ke internet</span>`;
@@ -1247,15 +1270,20 @@
       const editSrvSelect = document.getElementById("editSrvCategory");
       const filterSelect = document.getElementById("filterCategory");
 
-      const prevSrvVal = srvSelect?.value;
+      const prevSrvVal = srvSelect?.value || "";
       const prevEditVal = editSrvSelect?.value;
       const prevFilterVal = filterSelect?.value || "ALL";
 
       if (srvSelect) {
-        srvSelect.innerHTML = names.map(name =>
-          `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
-        ).join("");
-        if (prevSrvVal && names.includes(prevSrvVal)) srvSelect.value = prevSrvVal;
+        const optionsHtml =
+          `<option value="" disabled ${!prevSrvVal ? "selected" : ""}>Pilih Kategori Layanan</option>` +
+          names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+        srvSelect.innerHTML = optionsHtml;
+        if (prevSrvVal && names.includes(prevSrvVal)) {
+          srvSelect.value = prevSrvVal;
+        } else {
+          srvSelect.value = "";
+        }
       }
 
       if (editSrvSelect) {
@@ -1920,6 +1948,7 @@
     }
 
     async function handleLogout() {
+      isCreateServiceFormOpen = false;
       await sb.auth.signOut();
       currentUser = null;
       currentProfile = null;
@@ -2012,16 +2041,21 @@
       if (isMitra) {
         const noticeEl = document.getElementById("mitraVerificationNotice");
         const noticeDescEl = document.getElementById("mitraVerificationNoticeDesc");
-        const formWrapEl = document.getElementById("mitraCreateServiceFormWrap");
+        const toggleBtn = document.getElementById("btnToggleCreateServiceForm");
 
         noticeEl.classList.toggle("hidden", isVerifiedMitra);
-        formWrapEl.classList.toggle("hidden", !isVerifiedMitra);
+        toggleBtn?.classList.toggle("hidden", !isVerifiedMitra);
 
-        if (!isVerifiedMitra && noticeDescEl) {
-          noticeDescEl.textContent = currentProfile.mitra_suspended
-            ? "Akun Mitra Anda sedang ditangguhkan oleh Admin. Hubungi Admin untuk pemulihan akun."
-            : "Akun Mitra Anda sedang menunggu verifikasi Admin (NIK, pelatihan & tahun pelatihan). Setelah diverifikasi, Anda baru dapat membuat layanan jasa.";
+        if (!isVerifiedMitra) {
+          isCreateServiceFormOpen = false;
+          if (noticeDescEl) {
+            noticeDescEl.textContent = currentProfile.mitra_suspended
+              ? "Akun Mitra Anda sedang ditangguhkan oleh Admin. Hubungi Admin untuk pemulihan akun."
+              : "Akun Mitra Anda sedang menunggu verifikasi Admin (NIK, pelatihan & tahun pelatihan). Setelah diverifikasi, Anda baru dapat membuat layanan jasa.";
+          }
         }
+
+        setCreateServiceFormOpen(isCreateServiceFormOpen && isVerifiedMitra);
 
         if (currentProfile.phone) {
           document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
@@ -2255,7 +2289,7 @@
         grid.innerHTML = `<div class="col-span-full bg-white/90 border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
           ${isMitra
             ? (canMitraCreateService(currentProfile)
-              ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Silakan tambah layanan baru pada form di atas."
+              ? "Anda belum memiliki layanan yang sesuai dengan filter ini. Tekan tombol + Buat Layanan di bawah untuk mengajukan layanan baru."
               : "Belum ada layanan. Akun Mitra Anda harus diverifikasi Admin terlebih dahulu sebelum dapat membuat layanan.")
             : "Belum ada layanan yang sesuai dengan filter saat ini."}
         </div>`;
@@ -2423,6 +2457,12 @@
         return;
       }
 
+      const selectedCategory = document.getElementById("srvCategory").value;
+      if (!selectedCategory) {
+        showAlert("Silakan pilih kategori layanan terlebih dahulu.", "error");
+        return;
+      }
+
       const normalizedWa = normalizeWhatsAppNumber(document.getElementById("srvWa").value);
       if (!isValidWhatsAppNumber(normalizedWa)) {
         showAlert("Nomor WhatsApp layanan tidak valid. Gunakan format seperti 081234567890 atau 6281234567890.", "error");
@@ -2439,7 +2479,7 @@
         mitra_id: currentProfile.id,
         mitra_name: currentProfile.full_name,
         mitra_whatsapp: normalizedWa,
-        category: document.getElementById("srvCategory").value,
+        category: selectedCategory,
         title: document.getElementById("srvTitle").value.trim(),
         price: Number(document.getElementById("srvPrice").value),
         duration: document.getElementById("srvDuration").value.trim(),
@@ -2471,10 +2511,12 @@
           localServiceLocationCache.set(String(insertedRow.id), cityAddress);
         }
         e.target.reset();
+        document.getElementById("srvCategory").value = "";
         if (currentProfile.phone) {
           document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
         }
         document.getElementById("srvCityAddress").value = cityAddress;
+        setCreateServiceFormOpen(false);
         showAlert(
           missingCityCol
             ? "Layanan berhasil diajukan. Tambahkan kolom city_address pada tabel services di Supabase agar lokasi tersimpan permanen di database."
@@ -2916,6 +2958,7 @@
           }
         } else {
           currentProfile = null;
+          isCreateServiceFormOpen = false;
           renderSessionUI();
           renderBuyerRegisterQrCode();
           await loadPublicLandingServices();
