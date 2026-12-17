@@ -400,10 +400,15 @@
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Jasa / Layanan Yang Kamu Butuhkan</h2>
             <p id="landingSuggestionsMeta" class="text-xs text-slate-600 mt-0.5"></p>
           </div>
-          <button type="button" onclick="renderRandomLandingSuggestions()"
-            class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-            ↻ Lihat Layanan Lainnya
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="landingSearchService" oninput="renderRandomLandingSuggestions(false)" type="text"
+              placeholder="Cari layanan..."
+              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" onclick="renderRandomLandingSuggestions(true)"
+              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              ↻ Lihat Layanan Lainnya
+            </button>
+          </div>
         </div>
 
         <div id="landingSuggestionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
@@ -526,7 +531,8 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp) <span class="text-rose-600">*</span></label>
-              <input id="srvPrice" type="number" min="0" required placeholder="85000"
+              <input id="srvPrice" type="text" inputmode="numeric" required placeholder="Contoh: 300000 atau 300.000"
+                onblur="formatPriceFieldOnBlur(this)"
                 class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
@@ -535,8 +541,8 @@
                 class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi <span class="text-rose-600">*</span></label>
-              <input id="srvWarranty" type="text" value="Garansi 14 Hari" required
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi <span class="text-slate-400 font-normal">(Opsional)</span></label>
+              <input id="srvWarranty" type="text" value="" placeholder="Opsional (boleh dikosongkan)"
                 class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white/95 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
@@ -754,7 +760,9 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Mulai (Rp)</label>
-          <input id="editSrvPrice" type="number" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <input id="editSrvPrice" type="text" inputmode="numeric" required placeholder="Contoh: 300000 atau 300.000"
+            onblur="formatPriceFieldOnBlur(this)"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Layanan</label>
@@ -765,8 +773,9 @@
           <input id="editSrvDuration" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
-          <input id="editSrvWarranty" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input id="editSrvWarranty" type="text" placeholder="Opsional (boleh dikosongkan)"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Layanan</label>
@@ -927,8 +936,31 @@
     let allReviews = [];
     let allProfiles = [];
     let publicLandingServices = [];
+    let shuffledLandingPool = [];
     let selectedSuggestedService = null;
     const localServiceLocationCache = new Map();
+
+    function parseRupiahInput(rawVal) {
+      const cleaned = String(rawVal ?? "")
+        .replace(/rp/gi, "")
+        .replace(/[^0-9]/g, "");
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function formatPlainThousands(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n) || n < 0) return "";
+      return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.trunc(n));
+    }
+
+    function formatPriceFieldOnBlur(inputEl) {
+      if (!inputEl) return;
+      const parsed = parseRupiahInput(inputEl.value);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        inputEl.value = formatPlainThousands(parsed);
+      }
+    }
 
     function setCreateServiceFormOpen(open) {
       isCreateServiceFormOpen = Boolean(open);
@@ -1075,20 +1107,51 @@
         publicLandingServices = LANDING_FALLBACK_SUGGESTIONS.map(item => ({ ...item, source: "katalog" }));
       }
 
-      renderRandomLandingSuggestions();
+      renderRandomLandingSuggestions(true);
     }
 
-    function renderRandomLandingSuggestions() {
+    function renderRandomLandingSuggestions(reshuffle = true) {
       const grid = document.getElementById("landingSuggestionsGrid");
+      const metaEl = document.getElementById("landingSuggestionsMeta");
+      const searchInput = document.getElementById("landingSearchService");
       if (!grid) return;
 
-      const pool = publicLandingServices.length > 0
+      const basePool = publicLandingServices.length > 0
         ? publicLandingServices
         : LANDING_FALLBACK_SUGGESTIONS;
 
-      const pickedTen = shuffleArray(pool).slice(0, 10);
+      if (reshuffle || shuffledLandingPool.length === 0) {
+        shuffledLandingPool = shuffleArray(basePool);
+      }
 
-      grid.innerHTML = pickedTen.map((item, idx) => {
+      const query = String(searchInput?.value || "").trim().toLowerCase();
+      const matchedPool = query
+        ? shuffledLandingPool.filter(item => {
+            const hay = `${item.title || ""} ${item.category || ""} ${item.mitra_name || ""} ${item.location || ""}`.toLowerCase();
+            return hay.includes(query);
+          })
+        : shuffledLandingPool;
+
+      const displayedItems = matchedPool.slice(0, 10);
+
+      if (metaEl) {
+        if (query) {
+          metaEl.textContent = matchedPool.length > 0
+            ? `Menampilkan ${displayedItems.length} dari ${matchedPool.length} layanan untuk "${searchInput.value.trim()}".`
+            : `Tidak ada layanan yang cocok dengan "${searchInput.value.trim()}".`;
+        } else {
+          metaEl.textContent = `Menampilkan ${displayedItems.length} rekomendasi layanan jasa lokal.`;
+        }
+      }
+
+      if (!displayedItems.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+          Layanan tidak ditemukan untuk kata kunci tersebut. Coba kata kunci lain atau tekan <strong>Lihat Layanan Lainnya</strong>.
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = displayedItems.map((item, idx) => {
         const encodedPayload = encodeURIComponent(JSON.stringify({
           id: item.id || `sug-${idx + 1}`,
           title: item.title,
@@ -2303,6 +2366,7 @@
         const isOwner = currentProfile && s.mitra_id === currentProfile.id;
         const serviceLocation = getServiceLocation(s);
         const isMatchedDesiredLoc = isPembeli && desiredLocText && getDesiredLocationMatchScore(serviceLocation, desiredLocText) > 0;
+        const warrantyLabel = String(s.warranty || "").trim() || "Tanpa Garansi";
 
         return `
           <div class="${theme.serviceCard}">
@@ -2330,7 +2394,7 @@
               </p>
               <p class="text-xs text-slate-600 line-clamp-3">${escapeHtml(s.description)}</p>
               <div class="text-xs text-slate-500 pt-1">
-                <span>⏱ ${escapeHtml(s.duration)}</span> • <span>🛡 ${escapeHtml(s.warranty)}</span>
+                <span>⏱ ${escapeHtml(s.duration)}</span> • <span>🛡 ${escapeHtml(warrantyLabel)}</span>
               </div>
 
               ${(isMitra && approvalStatus === "pending") ? `
@@ -2463,6 +2527,12 @@
         return;
       }
 
+      const parsedPrice = parseRupiahInput(document.getElementById("srvPrice").value);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        showAlert("Tarif layanan tidak valid. Isi angka seperti 300000 atau 300.000.", "error");
+        return;
+      }
+
       const normalizedWa = normalizeWhatsAppNumber(document.getElementById("srvWa").value);
       if (!isValidWhatsAppNumber(normalizedWa)) {
         showAlert("Nomor WhatsApp layanan tidak valid. Gunakan format seperti 081234567890 atau 6281234567890.", "error");
@@ -2475,15 +2545,17 @@
         return;
       }
 
+      const warrantyVal = document.getElementById("srvWarranty").value.trim();
+
       const basePayload = {
         mitra_id: currentProfile.id,
         mitra_name: currentProfile.full_name,
         mitra_whatsapp: normalizedWa,
         category: selectedCategory,
         title: document.getElementById("srvTitle").value.trim(),
-        price: Number(document.getElementById("srvPrice").value),
+        price: parsedPrice,
         duration: document.getElementById("srvDuration").value.trim(),
-        warranty: document.getElementById("srvWarranty").value.trim(),
+        warranty: warrantyVal,
         description: document.getElementById("srvDesc").value.trim(),
         approval_status: "pending",
         is_active: false,
@@ -2512,6 +2584,7 @@
         }
         e.target.reset();
         document.getElementById("srvCategory").value = "";
+        document.getElementById("srvWarranty").value = "";
         if (currentProfile.phone) {
           document.getElementById("srvWa").value = normalizeWhatsAppNumber(currentProfile.phone);
         }
@@ -2534,7 +2607,7 @@
       document.getElementById("editSrvId").value = srv.id;
       document.getElementById("editSrvCategory").value = srv.category;
       document.getElementById("editSrvTitle").value = srv.title;
-      document.getElementById("editSrvPrice").value = srv.price;
+      document.getElementById("editSrvPrice").value = formatPlainThousands(srv.price);
       document.getElementById("editSrvDuration").value = srv.duration || "";
       document.getElementById("editSrvWarranty").value = srv.warranty || "";
       document.getElementById("editSrvWa").value = normalizeWhatsAppNumber(srv.mitra_whatsapp) || srv.mitra_whatsapp || "";
@@ -2553,6 +2626,13 @@
 
       const serviceId = document.getElementById("editSrvId").value;
       const existingSrv = allServices.find(item => String(item.id) === String(serviceId));
+
+      const parsedPrice = parseRupiahInput(document.getElementById("editSrvPrice").value);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        showAlert("Tarif layanan tidak valid. Isi angka seperti 300000 atau 300.000.", "error");
+        return;
+      }
+
       const normalizedWa = normalizeWhatsAppNumber(document.getElementById("editSrvWa").value);
       if (!isValidWhatsAppNumber(normalizedWa)) {
         showAlert("Nomor WhatsApp layanan tidak valid. Gunakan format seperti 081234567890 atau 6281234567890.", "error");
@@ -2565,13 +2645,14 @@
         return;
       }
 
+      const warrantyVal = document.getElementById("editSrvWarranty").value.trim();
       const wasRejected = getServiceApprovalStatus(existingSrv) === "rejected";
       const basePatch = {
         category: document.getElementById("editSrvCategory").value,
         title: document.getElementById("editSrvTitle").value.trim(),
-        price: Number(document.getElementById("editSrvPrice").value),
+        price: parsedPrice,
         duration: document.getElementById("editSrvDuration").value.trim(),
-        warranty: document.getElementById("editSrvWarranty").value.trim(),
+        warranty: warrantyVal,
         mitra_whatsapp: normalizedWa,
         description: document.getElementById("editSrvDesc").value.trim(),
         ...(wasRejected ? { approval_status: "pending", is_active: false } : {})
