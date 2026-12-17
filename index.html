@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23ffffff'/%3E%3Cpath d='M13 62 A47 47 0 0 1 107 58' fill='none' stroke='%23EC6830' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M107 62 A47 47 0 0 1 13 66' fill='none' stroke='%23234E8E' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M44 26 H76 L81 36 H39 Z' fill='%23234E8E'/%3E%3Crect x='46' y='36' width='4' height='9' fill='%23234E8E'/%3E%3Crect x='70' y='36' width='4' height='9' fill='%23234E8E'/%3E%3Cpath d='M30 56 C38 46 52 46 62 52 L78 68 C82 72 78 78 73 75 L61 65 L52 74 L30 62 Z' fill='%23EC6830'/%3E%3Cpath d='M90 56 C82 46 66 46 56 54 L47 63 C44 66 48 71 53 68 L62 60 L77 74 C82 77 88 73 90 64 Z' fill='%23234E8E'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       /* Ganti nilai --menu-bg-img ke url("./nama-file.png") jika memakai file gambar lokal */
@@ -53,6 +54,12 @@
     .menu-bg-subtle > * {
       position: relative;
       z-index: 1;
+    }
+
+    #buyerQrCodeContainer img,
+    #buyerQrCodeContainer canvas {
+      margin: 0 auto;
+      border-radius: 0.5rem;
     }
   </style>
 </head>
@@ -112,9 +119,9 @@
     <section id="authSection" class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
 
-        <!-- Sisi Kiri: Nuansa Kepulauan, Laut & Rempah Maluku Utara -->
+        <!-- Sisi Kiri: Nuansa Kepulauan, Laut & Rempah Maluku Utara + QR Registrasi Pembeli -->
         <div class="lg:col-span-6 relative bg-gradient-to-b from-amber-50/75 via-teal-50/55 to-emerald-100/65 pt-8 px-6 sm:px-9 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80">
-          <div class="relative z-10 space-y-3.5">
+          <div class="relative z-10 space-y-4">
             <div class="inline-flex items-center gap-2.5 bg-white/95 border border-slate-200/90 px-3 py-1.5 rounded-full shadow-xs">
               <svg viewBox="0 0 120 120" class="w-8 h-8 shrink-0" role="img" aria-label="Logo TORABANTU">
                 <circle cx="60" cy="60" r="56" fill="#FFFFFF" />
@@ -164,9 +171,29 @@
               </span>
             </div>
 
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm pt-0.5">
-              Saling bantu untuk kemajuan usaha dan layanan lokal Maluku Utara.
-            </p>
+            <!-- Kotak QR Barcode Registrasi Pembeli -->
+            <div class="bg-white/95 backdrop-blur-xs border border-teal-200/90 rounded-xl p-3.5 shadow-xs flex flex-col sm:flex-row items-center gap-4">
+              <div id="buyerQrCodeContainer" class="w-28 h-28 bg-white p-1.5 rounded-lg border border-slate-200 flex items-center justify-center shrink-0"></div>
+              <div class="space-y-1.5 text-center sm:text-left min-w-0 flex-1">
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+                  <span>▣ QR Registrasi Pembeli</span>
+                </div>
+                <p class="text-xs font-bold text-slate-900">
+                  Scan QR untuk langsung menuju Registrasi Pembeli
+                </p>
+                <p id="buyerQrUrlPreview" class="text-[11px] text-slate-500 break-all font-mono">-</p>
+                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <button type="button" onclick="openBuyerRegistrationView(null, true)"
+                    class="px-2.5 py-1 rounded-md bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold transition">
+                    Buka Form Pembeli
+                  </button>
+                  <button type="button" onclick="copyBuyerRegisterUrl()"
+                    class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+                    Salin Link
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Ilustrasi Detail Kepulauan Vulkanik, Laut, Rempah & Motif -->
@@ -246,15 +273,24 @@
         </div>
 
         <!-- Sisi Kanan: Kartu Form Autentikasi -->
-        <div class="lg:col-span-6 p-6 sm:p-10 flex items-center justify-center bg-slate-50/40">
+        <div id="authCardWrapper" class="lg:col-span-6 p-6 sm:p-10 flex items-center justify-center bg-slate-50/40">
           <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-md">
-            <div class="flex border-b border-slate-200 mb-6">
+            <div class="flex border-b border-slate-200 mb-4">
               <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700">
                 Masuk Akun
               </button>
               <button id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
                 Daftar Akun Baru
               </button>
+            </div>
+
+            <div id="selectedSuggestionBanner" class="hidden mb-4 p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-950 flex items-start justify-between gap-2">
+              <div>
+                <span class="font-bold">Layanan Dipilih:</span>
+                <span id="selectedSuggestionText"></span>
+                <span class="block text-[11px] text-teal-800 mt-0.5">Daftar akun Pembeli atau Masuk Akun untuk melanjutkan pemesanan.</span>
+              </div>
+              <button type="button" onclick="clearSelectedSuggestion()" class="text-teal-700 hover:text-teal-950 font-bold">✕</button>
             </div>
 
             <!-- Form Login -->
@@ -357,6 +393,29 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- Bagian Bawah Halaman Awal: 10 Suggest Layanan Random -->
+      <div class="border-t border-slate-200 bg-slate-50/75 px-6 sm:px-9 py-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">10 Rekomendasi Layanan Tersedia</h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Acak Otomatis
+              </span>
+            </div>
+            <p id="landingSuggestionsMeta" class="text-xs text-slate-600 mt-0.5">
+              Klik salah satu layanan untuk langsung menuju registrasi pembeli atau login akun.
+            </p>
+          </div>
+          <button type="button" onclick="renderRandomLandingSuggestions()"
+            class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+            ↻ Acak 10 Suggest
+          </button>
+        </div>
+
+        <div id="landingSuggestionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
       </div>
     </section>
 
@@ -839,6 +898,21 @@
       "Pengelasan"
     ];
 
+    const LANDING_FALLBACK_SUGGESTIONS = [
+      { id: "sug-1", title: "Cuci & Tambah Freon AC Split", category: "Perbaikan AC", mitra_name: "Teknik Gamalama", location: "Ternate", price: 85000 },
+      { id: "sug-2", title: "Perbaikan Korsleting & Instalasi MCB", category: "Perbaikan Kelistrikan", mitra_name: "Jasa Setrum Maluku", location: "Ternate", price: 95000 },
+      { id: "sug-3", title: "Instalasi OS, Driver & Pembersihan Laptop", category: "Perbaikan Komputer", mitra_name: "Tekno Tidore", location: "Tidore Kepulauan", price: 75000 },
+      { id: "sug-4", title: "Perbaikan Engsel & Finishing Lemari Kayu", category: "Pembuatan Furniture", mitra_name: "Kayu Maluku Jaya", location: "Sofifi", price: 120000 },
+      { id: "sug-5", title: "Las Pagar Besi & Teralis Rumah", category: "Pengelasan", mitra_name: "Las Karya Mandiri", location: "Ternate", price: 150000 },
+      { id: "sug-6", title: "Bongkar Pasang AC Rumah & Kantor", category: "Perbaikan AC", mitra_name: "Sejuk Sentosa", location: "Ternate", price: 130000 },
+      { id: "sug-7", title: "Ganti Stop Kontak, Saklar & Lampu LED", category: "Perbaikan Kelistrikan", mitra_name: "Cahaya Timur", location: "Tidore Kepulauan", price: 65000 },
+      { id: "sug-8", title: "Upgrade RAM, SSD & Ganti Pasta Prosesor", category: "Perbaikan Komputer", mitra_name: "Komputindo Utara", location: "Ternate", price: 100000 },
+      { id: "sug-9", title: "Pembuatan Rak Display & Meja Kerja Custom", category: "Pembuatan Furniture", mitra_name: "Tukang Kayu Kie Raha", location: "Ternate", price: 250000 },
+      { id: "sug-10", title: "Las Kanopi & Perbaikan Rangka Tralis", category: "Pengelasan", mitra_name: "Bengkel Las Halmahera", location: "Tobelo", price: 175000 },
+      { id: "sug-11", title: "Cek Kebocoran Pipa & Isi Freon R32", category: "Perbaikan AC", mitra_name: "Dingin Abadi", location: "Tidore Kepulauan", price: 90000 },
+      { id: "sug-12", title: "Pengecekan Grounding & Panel Listrik", category: "Perbaikan Kelistrikan", mitra_name: "Voltase Lokal", location: "Sofifi", price: 110000 }
+    ];
+
     if (!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes("TEMPELKAN_")) {
       window.addEventListener("DOMContentLoaded", () => {
         showAlert(
@@ -859,7 +933,228 @@
     let allOrders = [];
     let allReviews = [];
     let allProfiles = [];
+    let publicLandingServices = [];
+    let selectedSuggestedService = null;
     const localServiceLocationCache = new Map();
+
+    function getBuyerRegisterUrl() {
+      const cleanBase = `${window.location.origin}${window.location.pathname}`;
+      return `${cleanBase}?tab=register&role=pembeli`;
+    }
+
+    function renderBuyerRegisterQrCode() {
+      const container = document.getElementById("buyerQrCodeContainer");
+      const previewEl = document.getElementById("buyerQrUrlPreview");
+      const targetUrl = getBuyerRegisterUrl();
+
+      if (previewEl) {
+        previewEl.textContent = targetUrl;
+      }
+      if (!container) return;
+
+      container.innerHTML = "";
+
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(container, {
+            text: targetUrl,
+            width: 96,
+            height: 96,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_) {
+          // Fallback ke pesan tautan jika library gagal me-render
+        }
+      }
+
+      container.innerHTML = `<span class="text-[10px] text-center text-slate-500 px-1 leading-tight">QR siap saat terhubung ke internet</span>`;
+    }
+
+    async function copyBuyerRegisterUrl() {
+      await copyTextToClipboard(getBuyerRegisterUrl(), "Link registrasi pembeli berhasil disalin.");
+    }
+
+    function openBuyerRegistrationView(suggestion = null, shouldScroll = true) {
+      if (suggestion) {
+        selectedSuggestedService = suggestion;
+        try {
+          sessionStorage.setItem("torabantu_selected_suggestion", JSON.stringify(suggestion));
+        } catch (_) {}
+        renderSelectedSuggestionBanner();
+      }
+
+      const regRoleEl = document.getElementById("regRole");
+      if (regRoleEl) {
+        regRoleEl.value = "pembeli";
+      }
+      switchAuthTab("register");
+      toggleMitraRegistrationFields();
+
+      if (shouldScroll) {
+        document.getElementById("authCardWrapper")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    }
+
+    function renderSelectedSuggestionBanner() {
+      const banner = document.getElementById("selectedSuggestionBanner");
+      const textEl = document.getElementById("selectedSuggestionText");
+      if (!banner || !textEl) return;
+
+      if (!selectedSuggestedService) {
+        banner.classList.add("hidden");
+        textEl.textContent = "";
+        return;
+      }
+
+      const priceText = selectedSuggestedService.price ? ` (${formatRupiah(selectedSuggestedService.price)})` : "";
+      const mitraText = selectedSuggestedService.mitra_name ? ` — ${selectedSuggestedService.mitra_name}` : "";
+      textEl.textContent = `${selectedSuggestedService.title}${priceText}${mitraText}`;
+      banner.classList.remove("hidden");
+    }
+
+    function clearSelectedSuggestion() {
+      selectedSuggestedService = null;
+      try {
+        sessionStorage.removeItem("torabantu_selected_suggestion");
+      } catch (_) {}
+      renderSelectedSuggestionBanner();
+    }
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function loadPublicLandingServices() {
+      const metaEl = document.getElementById("landingSuggestionsMeta");
+      try {
+        const { data, error } = await sb
+          .from("services")
+          .select("id, title, category, mitra_name, price, is_active, is_moderated, approval_status")
+          .limit(30);
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const availableDb = data
+            .filter(item => getServiceApprovalStatus(item) === "approved" && item.is_active !== false && !item.is_moderated)
+            .map(item => ({
+              id: item.id,
+              title: item.title || "Layanan Jasa",
+              category: item.category || "Jasa Lokal",
+              mitra_name: item.mitra_name || "Mitra TORABANTU",
+              location: "Maluku Utara",
+              price: Number(item.price || 0),
+              source: "db"
+            }));
+
+          const fallbackPool = LANDING_FALLBACK_SUGGESTIONS.map(item => ({ ...item, source: "katalog" }));
+          publicLandingServices = [...availableDb, ...fallbackPool];
+
+          if (metaEl) {
+            metaEl.textContent = availableDb.length > 0
+              ? `Menampilkan 10 suggest acak (${availableDb.length} layanan aktif dari katalog & katalog lokal). Klik untuk registrasi pembeli atau login.`
+              : "Menampilkan 10 suggest layanan lokal secara acak. Klik untuk registrasi pembeli atau login.";
+          }
+        } else {
+          publicLandingServices = LANDING_FALLBACK_SUGGESTIONS.map(item => ({ ...item, source: "katalog" }));
+        }
+      } catch (_) {
+        publicLandingServices = LANDING_FALLBACK_SUGGESTIONS.map(item => ({ ...item, source: "katalog" }));
+      }
+
+      renderRandomLandingSuggestions();
+    }
+
+    function renderRandomLandingSuggestions() {
+      const grid = document.getElementById("landingSuggestionsGrid");
+      if (!grid) return;
+
+      const pool = publicLandingServices.length > 0
+        ? publicLandingServices
+        : LANDING_FALLBACK_SUGGESTIONS;
+
+      const pickedTen = shuffleArray(pool).slice(0, 10);
+
+      grid.innerHTML = pickedTen.map((item, idx) => {
+        const encodedPayload = encodeURIComponent(JSON.stringify({
+          id: item.id || `sug-${idx + 1}`,
+          title: item.title,
+          category: item.category,
+          mitra_name: item.mitra_name,
+          location: item.location || "Maluku Utara",
+          price: Number(item.price || 0)
+        }));
+
+        return `
+          <button type="button" onclick="handleLandingSuggestionClick('${encodedPayload}')"
+            class="text-left bg-white hover:bg-teal-50/50 border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 shadow-2xs transition cursor-pointer group">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 truncate">
+                  ${escapeHtml(item.category || "Jasa Lokal")}
+                </span>
+                <span class="text-[10px] text-slate-400 font-semibold">#${idx + 1}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 group-hover:text-teal-800 line-clamp-2 leading-snug">
+                ${escapeHtml(item.title)}
+              </p>
+              <p class="text-[11px] text-slate-500 truncate">
+                ${escapeHtml(item.mitra_name || "Mitra Lokal")} • ${escapeHtml(item.location || "Maluku Utara")}
+              </p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-800">${formatRupiah(item.price)}</span>
+              <span class="text-[11px] font-semibold text-teal-700 group-hover:underline">
+                Daftar / Login →
+              </span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function handleLandingSuggestionClick(encodedPayload) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(encodedPayload));
+        openBuyerRegistrationView(parsed, true);
+      } catch (_) {
+        openBuyerRegistrationView(null, true);
+      }
+    }
+
+    function applyInitialQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = (params.get("tab") || "").toLowerCase();
+      const roleParam = (params.get("role") || "").toLowerCase();
+
+      if (tabParam === "register" || roleParam === "pembeli" || roleParam === "mitra") {
+        switchAuthTab("register");
+        const regRoleEl = document.getElementById("regRole");
+        if (regRoleEl && (roleParam === "pembeli" || roleParam === "mitra")) {
+          regRoleEl.value = roleParam;
+        }
+        toggleMitraRegistrationFields();
+      } else if (tabParam === "login") {
+        switchAuthTab("login");
+      }
+
+      try {
+        const savedSug = sessionStorage.getItem("torabantu_selected_suggestion");
+        if (savedSug) {
+          selectedSuggestedService = JSON.parse(savedSug);
+          renderSelectedSuggestionBanner();
+        }
+      } catch (_) {}
+    }
 
     function canMitraCreateService(profile = currentProfile) {
       return Boolean(
@@ -1649,6 +1944,8 @@
       currentProfile = null;
       applyRoleTheme(null);
       renderSessionUI();
+      renderBuyerRegisterQrCode();
+      await loadPublicLandingServices();
     }
 
     async function loadCurrentProfile() {
@@ -1796,6 +2093,17 @@
       if (seq !== refreshSeq) return;
       renderServices();
       renderOrders();
+
+      if (selectedSuggestedService && currentProfile?.role === "pembeli") {
+        const matchedSrv = allServices.find(s =>
+          (selectedSuggestedService.id && String(s.id) === String(selectedSuggestedService.id)) ||
+          String(s.title || "").trim().toLowerCase() === String(selectedSuggestedService.title || "").trim().toLowerCase()
+        );
+        if (matchedSrv && getServiceApprovalStatus(matchedSrv) === "approved" && matchedSrv.is_active && !matchedSrv.is_moderated) {
+          showAlert(`Layanan "${matchedSrv.title}" siap dipesan. Klik Pesan Jasa pada kartu layanan.`, "info");
+        }
+        clearSelectedSuggestion();
+      }
     }
 
     function getServiceRatingSummary(serviceId) {
@@ -2602,12 +2910,16 @@
     async function initAuthListener() {
       renderCategorySelects();
       toggleMitraRegistrationFields();
+      applyInitialQueryParams();
+      renderBuyerRegisterQrCode();
+
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       if (currentUser) {
         await refreshAllData();
       } else {
         renderSessionUI();
+        await loadPublicLandingServices();
       }
 
       sb.auth.onAuthStateChange(async (event, sessionData) => {
@@ -2624,6 +2936,8 @@
         } else {
           currentProfile = null;
           renderSessionUI();
+          renderBuyerRegisterQrCode();
+          await loadPublicLandingServices();
         }
       });
     }
