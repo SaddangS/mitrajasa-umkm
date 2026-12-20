@@ -112,15 +112,15 @@
   </div>
 
   <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-8">
+  <main class="max-w-6xl w-full mx-auto px-4 py-4 flex-1 space-y-6">
 
     <!-- Panel Autentikasi Split Layout (Jika Belum Login) -->
     <section id="authSection" class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+      <div class="grid grid-cols-1">
 
         <!-- Sisi Kiri: Nuansa Kepulauan, Laut & Rempah Maluku Utara + QR Registrasi Pembeli -->
-        <div class="lg:col-span-6 relative bg-gradient-to-b from-amber-50/75 via-teal-50/55 to-emerald-100/65 pt-8 px-6 sm:px-9 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200/80">
-          <div class="relative z-10 space-y-4">
+        <div class="relative min-h-[360px] lg:min-h-[390px] bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/90 px-5 py-6 sm:px-8 sm:py-7 flex flex-col justify-center overflow-hidden border-b border-slate-200/80">
+          <div class="relative z-10 space-y-3.5 w-full lg:max-w-[58%]">
             <div class="inline-flex items-center gap-2.5 bg-white/95 border border-slate-200/90 px-3 py-1.5 rounded-full shadow-xs">
               <svg viewBox="0 0 120 120" class="w-8 h-8 shrink-0" role="img" aria-label="Logo TORABANTU">
                 <circle cx="60" cy="60" r="56" fill="#FFFFFF" />
@@ -146,7 +146,7 @@
               </span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight tracking-tight">
               Torang Baku Bantu UMKM
             </h1>
             <p class="text-sm sm:text-[15px] text-slate-600 font-medium">
@@ -171,9 +171,9 @@
             </div>
 
             <!-- Kotak QR Barcode Registrasi Pembeli -->
-            <div class="bg-white/95 backdrop-blur-xs border border-teal-200/90 rounded-xl p-3.5 shadow-xs flex flex-col sm:flex-row items-center gap-4">
-              <div id="buyerQrCodeContainer" class="w-28 h-28 bg-white p-1.5 rounded-lg border border-slate-200 flex items-center justify-center shrink-0"></div>
-              <div class="space-y-1.5 text-center sm:text-left min-w-0 flex-1">
+            <div class="bg-white/90 backdrop-blur-xs border border-teal-200/90 rounded-xl p-2.5 shadow-xs flex flex-col sm:flex-row items-center gap-3 w-fit max-w-full sm:max-w-[410px]">
+              <div id="buyerQrCodeContainer" class="w-24 h-24 bg-white p-1 rounded-lg border border-slate-200 flex items-center justify-center shrink-0"></div>
+              <div class="space-y-1.5 text-center sm:text-left min-w-0">
                 <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
                   <span>▣ QR Registrasi Pembeli</span>
                 </div>
@@ -195,17 +195,14 @@
           </div>
 
           <!-- Ilustrasi Detail Kepulauan Vulkanik, Laut, Rempah & Motif -->
-          <div class="relative z-10 mt-6 -mx-6 sm:-mx-9">
-            <svg viewBox="0 0 640 235" class="w-full h-auto block" aria-hidden="true">
+          <div class="absolute right-0 bottom-0 z-0 hidden lg:block w-[58%] max-w-[760px] h-[245px] opacity-80 pointer-events-none"
+               style="mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.12) 13%, rgba(0,0,0,.72) 34%, #000 58%); -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.12) 13%, rgba(0,0,0,.72) 34%, #000 58%);">
+            <svg viewBox="0 0 640 235" preserveAspectRatio="xMidYMax meet" class="w-full h-full block" aria-hidden="true">
               <defs>
-                <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.35" />
-                  <stop offset="100%" stop-color="#CCFBF1" stop-opacity="0.45" />
-                </linearGradient>
-                <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.55" />
-                  <stop offset="55%" stop-color="#0D9488" stop-opacity="0.72" />
-                  <stop offset="100%" stop-color="#115E59" stop-opacity="0.85" />
+<linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.34" />
+                  <stop offset="55%" stop-color="#0D9488" stop-opacity="0.58" />
+                  <stop offset="100%" stop-color="#115E59" stop-opacity="0.72" />
                 </linearGradient>
                 <linearGradient id="mainVolcano" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#1E6B5C" />
@@ -219,9 +216,6 @@
                 </linearGradient>
               </defs>
 
-              <rect x="0" y="0" width="640" height="145" fill="url(#skyWash)" />
-              <path d="M18 68 Q68 42 128 66 Q175 48 228 74 L228 135 L18 135 Z" fill="#FFFFFF" fill-opacity="0.48" />
-              <path d="M360 55 Q425 32 490 58 Q550 38 618 68 L618 135 L360 135 Z" fill="#FFFFFF" fill-opacity="0.38" />
               <path d="M15 136 Q78 96 146 124 Q205 102 268 136 Z" fill="#2DD4BF" fill-opacity="0.35" />
               <path d="M270 136 Q335 104 405 136 Z" fill="#14B8A6" fill-opacity="0.45" />
               <path d="M405 138 L496 46 Q507 37 518 46 L615 138 Z" fill="url(#mainVolcano)" />
@@ -269,11 +263,48 @@
             </svg>
           </div>
         </div>
+        <div class="lg:hidden h-20 -mx-5 sm:-mx-8 mt-3 overflow-hidden opacity-45 pointer-events-none">
+          <svg viewBox="0 0 640 235" class="w-full h-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M0 134 Q160 122 320 136 T640 128 L640 235 L0 235 Z" fill="#5CCDBD"/>
+            <path d="M405 138 L496 46 Q507 37 518 46 L615 138 Z" fill="#165B4D"/>
+            <path d="M0 184 Q155 170 315 190 T640 176 L640 235 L0 235 Z" fill="#E9CF70"/>
+          </svg>
+        </div>
+      </div>
 
-        <!-- Sisi Kanan: Kartu Form Autentikasi -->
-        <div id="authCardWrapper" class="lg:col-span-6 p-6 sm:p-10 flex items-center justify-center bg-slate-50/40">
-          <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-md">
-            <div class="flex border-b border-slate-200 mb-4">
+      <!-- Bagian Bawah Halaman Awal: Suggest Layanan -->
+      <div class="border-t border-slate-200 bg-slate-50/75 px-5 sm:px-7 py-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Jasa / Layanan Yang Kamu Butuhkan</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="landingSearchService" oninput="renderRandomLandingSuggestions(false)" type="text"
+              placeholder="Cari layanan..."
+              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" onclick="renderRandomLandingSuggestions(true)"
+              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              ↻ Lihat Layanan Lainnya
+            </button>
+          </div>
+        </div>
+
+        <div id="landingSuggestionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+    </section>
+
+  <!-- Popup Autentikasi -->
+  <div id="authCardWrapper" class="hidden fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center" onclick="if(event.target === this) closeAuthModal()">
+    <div class="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Selamat Datang di TORABANTU</h2>
+          <p class="text-xs text-slate-500 mt-1">Masuk atau buat akun untuk menggunakan layanan kami.</p>
+        </div>
+        <button type="button" onclick="closeAuthModal()" aria-label="Tutup popup"
+          class="w-8 h-8 shrink-0 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 text-lg">×</button>
+      </div>
+      <div class="flex border-b border-slate-200 mb-4">
               <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700">
                 Masuk Akun
               </button>
@@ -390,29 +421,6 @@
             </form>
           </div>
         </div>
-
-      </div>
-
-      <!-- Bagian Bawah Halaman Awal: Suggest Layanan -->
-      <div class="border-t border-slate-200 bg-slate-50/75 px-6 sm:px-9 py-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Jasa / Layanan Yang Kamu Butuhkan</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="landingSearchService" oninput="renderRandomLandingSuggestions(false)" type="text"
-              placeholder="Cari layanan..."
-              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="button" onclick="renderRandomLandingSuggestions(true)"
-              class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-              ↻ Lihat Layanan Lainnya
-            </button>
-          </div>
-        </div>
-
-        <div id="landingSuggestionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
-      </div>
-    </section>
 
     <!-- Area Aplikasi Setelah Login -->
     <section id="appSection" class="hidden space-y-8">
@@ -1035,12 +1043,7 @@
       switchAuthTab("register");
       toggleMitraRegistrationFields();
 
-      if (shouldScroll) {
-        document.getElementById("authCardWrapper")?.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-      }
+      if (shouldScroll) openAuthModal("register");
     }
 
     function renderSelectedSuggestionBanner() {
@@ -1854,6 +1857,29 @@
       }
     }
 
+    function openAuthModal(tab = "login") {
+      const modal = document.getElementById("authCardWrapper");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      switchAuthTab(tab);
+      window.setTimeout(() => {
+        const target = tab === "register" ? document.getElementById("regName") : document.getElementById("loginEmail");
+        target?.focus();
+      }, 80);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authCardWrapper");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAuthModal();
+    });
+
     function switchAuthTab(tab) {
       const loginForm = document.getElementById("loginForm");
       const regForm = document.getElementById("registerForm");
@@ -2048,12 +2074,19 @@
 
       if (!currentUser || !currentProfile) {
         applyRoleTheme(null);
-        authHeader.innerHTML = `<span class="text-xs text-slate-600 font-medium">Belum masuk</span>`;
+        authHeader.innerHTML = `
+          <span class="text-xs text-slate-500 font-medium">Belum masuk</span>
+          <button type="button" onclick="openAuthModal('login')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            Masuk / Daftar
+          </button>
+        `;
         authSection.classList.remove("hidden");
         appSection.classList.add("hidden");
         return;
       }
 
+      closeAuthModal();
       const theme = getRoleTheme(currentProfile.role);
       applyRoleTheme(currentProfile.role);
 
