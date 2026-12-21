@@ -568,6 +568,20 @@
         <div id="ordersList" class="space-y-3"></div>
       </div>
 
+      <!-- Pusat Chat Pembeli dan Mitra -->
+      <section id="chatSectionCard" class="menu-bg-subtle border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Chat Pembeli & Mitra</h2>
+            <p class="text-xs text-slate-600">Diskusikan kebutuhan layanan sebelum membuat pesanan.</p>
+          </div>
+          <button type="button" onclick="loadChatInbox()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold">↻ Muat Chat</button>
+        </div>
+        <div id="chatInboxList" class="space-y-2">
+          <p class="text-sm text-slate-500">Memuat percakapan...</p>
+        </div>
+      </section>
+
       <!-- Panel Khusus Admin: Kategori, Verifikasi Mitra & Moderasi -->
       <div id="adminPanel" class="menu-bg-subtle hidden border border-amber-200 rounded-2xl p-6 space-y-6">
         <div>
@@ -911,6 +925,26 @@
     </div>
   </div>
 
+  <!-- Modal Percakapan TORABANTU -->
+  <div id="chatModal" class="hidden fixed inset-0 z-[90] bg-slate-950/50 p-3 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-2xl h-[min(82vh,760px)] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="min-w-0"><h3 id="chatModalTitle" class="font-bold text-slate-900 truncate">Percakapan</h3><p id="chatModalSubtitle" class="text-xs text-slate-500 truncate"></p></div>
+        <button type="button" onclick="closeChatModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">✕</button>
+      </div>
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
+      <form id="chatComposer" onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-200 bg-white space-y-2">
+        <div id="chatPhotoPreview" class="hidden text-xs text-slate-600"></div>
+        <div class="flex items-end gap-2">
+          <label class="shrink-0 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50">📷 Foto<input id="chatPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewChatPhoto(this)"></label>
+          <textarea id="chatMessageInput" rows="2" maxlength="3000" placeholder="Tulis pertanyaan tentang layanan ini..." class="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm resize-none"></textarea>
+          <button id="chatSendButton" type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Kirim</button>
+        </div>
+        <p class="text-[10px] text-slate-400">Maksimal foto 5 MB. Hindari mengirim data pribadi yang tidak diperlukan.</p>
+      </form>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://sehjksignhtyyqmacnyg.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O9nnviQas6OzfL-IzYskYg_PltipxBg";
@@ -963,6 +997,10 @@
     let shuffledLandingPool = [];
     let selectedSuggestedService = null;
     const localServiceLocationCache = new Map();
+    let activeChatConversation = null;
+    let activeChatChannel = null;
+    let activeChatPhoto = null;
+    let chatSending = false;
 
     function parseRupiahInput(rawVal) {
       const cleaned = String(rawVal ?? "")
@@ -2177,6 +2215,7 @@
       if (seq !== refreshSeq) return;
       renderServices();
       renderOrders();
+      await loadChatInbox();
 
       if (selectedSuggestedService && currentProfile?.role === "pembeli") {
         const matchedSrv = allServices.find(s =>
@@ -2426,6 +2465,9 @@
               <span class="font-bold text-slate-900 text-sm">${formatRupiah(s.price)}</span>
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${isPembeli && approvalStatus === "approved" && s.is_active && !s.is_moderated ? `
+                  <button onclick="openChatForService('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg border border-teal-300 bg-white hover:bg-teal-50 text-teal-800 text-xs font-semibold shadow-xs transition">
+                    Chat Mitra
+                  </button>
                   <button onclick="openOrderModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition">
                     Pesan Jasa
                   </button>
@@ -2720,6 +2762,174 @@
         showAlert("Status moderasi layanan diperbarui.", "success");
         await refreshAllData();
       }
+    }
+
+    // CHAT TORABANTU: satu ruang percakapan untuk setiap pasangan Pembeli-Mitra.
+    async function openChatForService(serviceId) {
+      if (!currentUser || !currentProfile) { openAuthModal("login"); return; }
+      if (currentProfile.role !== "pembeli") {
+        showAlert("Chat sebelum pemesanan dimulai oleh akun Pembeli dari katalog layanan.", "info");
+        return;
+      }
+      const srv = allServices.find(x => String(x.id) === String(serviceId));
+      if (!srv || getServiceApprovalStatus(srv) !== "approved" || !srv.is_active || srv.is_moderated) {
+        showAlert("Layanan ini belum tersedia untuk ditanyakan.", "error"); return;
+      }
+      if (String(srv.mitra_id) === String(currentUser.id)) { showAlert("Anda tidak dapat memulai chat dengan akun sendiri.", "error"); return; }
+      let { data: conv, error } = await sb.from("conversations").select("*")
+        .eq("buyer_id", currentUser.id).eq("mitra_id", srv.mitra_id).maybeSingle();
+      if (error) { showAlert("Gagal memeriksa percakapan: " + error.message, "error"); return; }
+      if (!conv) {
+        const payload = {
+          buyer_id: currentUser.id, mitra_id: srv.mitra_id,
+          buyer_name: currentProfile.full_name || "Pembeli",
+          mitra_name: srv.mitra_name || "Mitra",
+          service_id: srv.id, service_title: srv.title,
+          last_message: "Percakapan dimulai", updated_at: new Date().toISOString()
+        };
+        const created = await sb.from("conversations").insert(payload).select().single();
+        if (created.error) {
+          // Menangani dua klik hampir bersamaan pada pasangan yang sama.
+          const retry = await sb.from("conversations").select("*").eq("buyer_id", currentUser.id).eq("mitra_id", srv.mitra_id).maybeSingle();
+          if (retry.error || !retry.data) { showAlert("Tidak dapat membuat chat. Pastikan SQL dan kebijakan RLS sudah diterapkan. " + created.error.message, "error"); return; }
+          conv = retry.data;
+        } else conv = created.data;
+      }
+      await showChatConversation(conv);
+    }
+
+    async function loadChatInbox() {
+      const box = document.getElementById("chatInboxList");
+      if (!box || !currentUser || !currentProfile) return;
+      const { data, error } = await sb.from("conversations").select("*")
+        .or(`buyer_id.eq.${currentUser.id},mitra_id.eq.${currentUser.id}`)
+        .order("updated_at", { ascending: false });
+      if (error) {
+        box.innerHTML = `<p class="text-sm text-rose-600">Gagal memuat chat: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      const items = data || [];
+      if (!items.length) {
+        box.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-5 text-center text-sm text-slate-500">Belum ada percakapan. Pembeli dapat menekan tombol <strong>Chat Mitra</strong> pada kartu jasa.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(c => {
+        const isBuyer = String(c.buyer_id) === String(currentUser.id);
+        const otherName = isBuyer ? c.mitra_name : c.buyer_name;
+        return `<button type="button" onclick="openChatFromInbox('${escapeHtml(c.id)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/40 transition flex items-center justify-between gap-3">
+          <div class="min-w-0"><div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(otherName || (isBuyer ? "Mitra" : "Pembeli"))}</div>
+          <div class="text-xs text-slate-500 truncate">${escapeHtml(c.service_title || "Percakapan layanan")} · ${escapeHtml(c.last_message || "Belum ada pesan")}</div></div>
+          <span class="text-[10px] text-slate-400 shrink-0">${c.updated_at ? new Date(c.updated_at).toLocaleDateString("id-ID") : ""}</span>
+        </button>`;
+      }).join("");
+    }
+
+    async function openChatFromInbox(conversationId) {
+      const { data, error } = await sb.from("conversations").select("*").eq("id", conversationId).single();
+      if (error || !data) { showAlert("Percakapan tidak dapat dibuka: " + (error?.message || "Data tidak ditemukan"), "error"); return; }
+      await showChatConversation(data);
+    }
+
+    async function showChatConversation(conv) {
+      activeChatConversation = conv;
+      activeChatPhoto = null;
+      document.getElementById("chatPhotoInput").value = "";
+      document.getElementById("chatPhotoPreview").classList.add("hidden");
+      const isBuyer = String(conv.buyer_id) === String(currentUser.id);
+      document.getElementById("chatModalTitle").textContent = isBuyer ? (conv.mitra_name || "Mitra") : (conv.buyer_name || "Pembeli");
+      document.getElementById("chatModalSubtitle").textContent = conv.service_title ? `Mengenai jasa: ${conv.service_title}` : "Percakapan TORABANTU";
+      document.getElementById("chatModal").classList.remove("hidden");
+      await loadChatMessages();
+      if (activeChatChannel) await sb.removeChannel(activeChatChannel);
+      activeChatChannel = sb.channel("chat-" + conv.id)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conv.id}` }, payload => {
+          if (activeChatConversation?.id === conv.id) appendChatMessage(payload.new);
+          loadChatInbox();
+        }).subscribe();
+    }
+
+    async function loadChatMessages() {
+      if (!activeChatConversation) return;
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = `<p class="text-center text-xs text-slate-400">Memuat pesan...</p>`;
+      const { data, error } = await sb.from("messages").select("*")
+        .eq("conversation_id", activeChatConversation.id).order("created_at", { ascending: true });
+      if (error) { box.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(error.message)}</p>`; return; }
+      box.innerHTML = "";
+      for (const msg of (data || [])) await appendChatMessage(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function appendChatMessage(msg) {
+      const box = document.getElementById("chatMessages");
+      if (!box || box.querySelector(`[data-message-id="${CSS.escape(String(msg.id))}"]`)) return;
+      let signedAttachmentUrl = null;
+      if (msg.attachment_path) {
+        const signed = await sb.storage.from("chat-attachments").createSignedUrl(msg.attachment_path, 3600);
+        if (!signed.error) signedAttachmentUrl = signed.data.signedUrl;
+      }
+      const mine = String(msg.sender_id) === String(currentUser.id);
+      const wrap = document.createElement("div");
+      wrap.dataset.messageId = msg.id;
+      wrap.className = `flex ${mine ? "justify-end" : "justify-start"}`;
+      const bubble = document.createElement("div");
+      bubble.className = `max-w-[85%] rounded-2xl px-3 py-2 shadow-xs ${mine ? "bg-teal-600 text-white rounded-br-sm" : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"}`;
+      if (signedAttachmentUrl) {
+        const img = document.createElement("img"); img.src = signedAttachmentUrl; img.alt = "Lampiran chat"; img.className = "max-h-56 rounded-lg mb-2 cursor-pointer"; img.onclick = () => window.open(signedAttachmentUrl, "_blank", "noopener"); bubble.appendChild(img);
+      }
+      if (msg.message) { const t = document.createElement("p"); t.className = "text-sm whitespace-pre-wrap break-words"; t.textContent = msg.message; bubble.appendChild(t); }
+      const time = document.createElement("div"); time.className = `text-[10px] mt-1 ${mine ? "text-teal-100" : "text-slate-400"}`; time.textContent = new Date(msg.created_at).toLocaleString("id-ID", { hour: "2-digit", minute: "2-digit" }); bubble.appendChild(time);
+      wrap.appendChild(bubble); box.appendChild(wrap); box.scrollTop = box.scrollHeight;
+    }
+
+    function previewChatPhoto(input) {
+      const file = input.files?.[0] || null;
+      const preview = document.getElementById("chatPhotoPreview");
+      if (!file) { activeChatPhoto = null; preview.classList.add("hidden"); return; }
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+        input.value = ""; activeChatPhoto = null; preview.classList.add("hidden");
+        showAlert("Pilih foto JPG, PNG, atau WEBP maksimal 5 MB.", "error"); return;
+      }
+      activeChatPhoto = file; preview.textContent = `Foto dipilih: ${file.name}`; preview.classList.remove("hidden");
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatConversation || chatSending) return;
+      const input = document.getElementById("chatMessageInput");
+      const message = input.value.trim();
+      if (!message && !activeChatPhoto) { showAlert("Tulis pesan atau pilih foto terlebih dahulu.", "info"); return; }
+      chatSending = true; document.getElementById("chatSendButton").disabled = true;
+      let attachmentPath = null;
+      try {
+        if (activeChatPhoto) {
+          const file = activeChatPhoto;
+          const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+          const path = `${activeChatConversation.id}/${currentUser.id}/${Date.now()}.${ext}`;
+          const uploaded = await sb.storage.from("chat-attachments").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+          if (uploaded.error) throw uploaded.error;
+          attachmentPath = path;
+        }
+        const { error } = await sb.from("messages").insert({
+          conversation_id: activeChatConversation.id, sender_id: currentUser.id,
+          message: message || null, attachment_path: attachmentPath,
+          message_type: attachmentPath ? (message ? "image_text" : "image") : "text"
+        });
+        if (error) throw error;
+        input.value = ""; document.getElementById("chatPhotoInput").value = "";
+        document.getElementById("chatPhotoPreview").classList.add("hidden"); activeChatPhoto = null;
+        await loadChatInbox();
+      } catch (err) {
+        showAlert("Pesan gagal dikirim: " + (err.message || err), "error");
+      } finally {
+        chatSending = false; document.getElementById("chatSendButton").disabled = false;
+      }
+    }
+
+    async function closeChatModal() {
+      document.getElementById("chatModal").classList.add("hidden");
+      if (activeChatChannel) { await sb.removeChannel(activeChatChannel); activeChatChannel = null; }
+      activeChatConversation = null; activeChatPhoto = null;
     }
 
     function openOrderModal(serviceId) {
