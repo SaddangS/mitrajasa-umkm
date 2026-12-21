@@ -475,6 +475,12 @@
           </div>
         </div>
         <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="buyerServicesMoreWrap" class="hidden mt-5 flex justify-center">
+          <button id="btnBuyerServicesMore" type="button" onclick="toggleBuyerServices()"
+            class="px-5 py-2.5 rounded-xl border border-teal-300 bg-white text-teal-800 hover:bg-teal-50 text-sm font-bold shadow-sm transition">
+            Jasa Lainnya
+          </button>
+        </div>
       </div>
 
       <!-- Panel Khusus Mitra: Tombol Buat Layanan & Form Tambah Layanan Baru (Di Bawah Layanan Saya) -->
@@ -995,6 +1001,7 @@
     let refreshSeq = 0;
     let allCategories = [];
     let allServices = [];
+    let showAllBuyerServices = false;
     let allOrders = [];
     let allReviews = [];
     let allProfiles = [];
@@ -2370,9 +2377,9 @@
           subtitleEl.textContent = "Tinjau, setujui, tolak, atau hapus layanan yang ditolak sebelum tampil ke Pembeli.";
           searchInput.placeholder = "Cari layanan atau mitra...";
         } else {
-          titleEl.textContent = "Katalog Layanan Jasa";
-          subtitleEl.innerHTML = `Layanan yang telah disetujui Admin dari tabel <code class="bg-white/90 px-1 rounded">services</code>.`;
-          searchInput.placeholder = "Cari layanan, mitra, atau lokasi...";
+          titleEl.textContent = "Cari jasa yang kamu mau";
+          subtitleEl.textContent = "Temukan layanan dari Mitra lokal terpercaya di sekitar Anda.";
+          searchInput.placeholder = "Cari jasa, mitra, atau lokasi...";
         }
       }
 
@@ -2401,6 +2408,26 @@
 
       const sorted = sortServicesList(filtered, activeSortMode, desiredLocText);
 
+      const moreWrap = document.getElementById("buyerServicesMoreWrap");
+      const moreButton = document.getElementById("btnBuyerServicesMore");
+      const buyerHasActiveFilter = isPembeli && (
+        cat !== "ALL" || Boolean(q) || Boolean(desiredLocText)
+      );
+      const showAllForCurrentView = isPembeli && (showAllBuyerServices || buyerHasActiveFilter);
+      const visibleServices = isPembeli && !showAllForCurrentView
+        ? sorted.slice(0, 6)
+        : sorted;
+
+      if (moreWrap) {
+        const canExpand = isPembeli && sorted.length > 6 && !buyerHasActiveFilter;
+        moreWrap.classList.toggle("hidden", !canExpand);
+        if (moreButton) {
+          moreButton.textContent = showAllForCurrentView && !buyerHasActiveFilter
+            ? "Tampilkan Lebih Sedikit"
+            : "Jasa Lainnya";
+        }
+      }
+
       if (!sorted.length) {
         grid.innerHTML = `<div class="col-span-full bg-white/90 border border-slate-200 rounded-xl p-6 text-center text-sm text-slate-500">
           ${isMitra
@@ -2412,7 +2439,7 @@
         return;
       }
 
-      grid.innerHTML = sorted.map(s => {
+      grid.innerHTML = visibleServices.map(s => {
         const rating = getServiceRatingSummary(s.id);
         const approvalStatus = getServiceApprovalStatus(s);
         const approvalBadge = getApprovalBadgeMeta(approvalStatus);
@@ -2523,6 +2550,11 @@
           </div>
         `;
       }).join("");
+    }
+
+    function toggleBuyerServices() {
+      showAllBuyerServices = !showAllBuyerServices;
+      renderServices();
     }
 
     async function adminSetServiceApproval(serviceId, nextStatus) {
