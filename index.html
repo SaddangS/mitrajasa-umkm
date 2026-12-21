@@ -415,6 +415,11 @@
           <p id="profileMetaDisplay" class="text-xs text-slate-600 mt-1">-</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnChatNotifications" type="button" onclick="openChatInboxSection()"
+            class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-teal-300 bg-teal-50 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition">
+            <span>💬 Chat</span>
+            <span id="chatUnreadBadge" class="hidden min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold items-center justify-center">0</span>
+          </button>
           <button id="btnOpenEditProfile" onclick="openEditProfileModal()"
             class="hidden px-3.5 py-2 rounded-lg border border-slate-300 bg-white/95 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition">
             ✎ Edit Profil
@@ -2046,6 +2051,8 @@
     }
 
     async function handleLogout() {
+      if (chatNotifyChannel) { sb.removeChannel(chatNotifyChannel); chatNotifyChannel = null; }
+
       isCreateServiceFormOpen = false;
       await sb.auth.signOut();
       currentUser = null;
@@ -2216,6 +2223,7 @@
       renderServices();
       renderOrders();
       await loadChatInbox();
+      startChatNotificationRealtime();
 
       if (selectedSuggestedService && currentProfile?.role === "pembeli") {
         const matchedSrv = allServices.find(s =>
@@ -2765,6 +2773,55 @@
     }
 
     // CHAT TORABANTU: satu ruang percakapan untuk setiap pasangan Pembeli-Mitra.
+    let chatNotifyChannel = null;
+    let chatNotificationRefreshTimer = null;
+
+    async function getChatUnreadMap() {
+      if (!currentUser) return {};
+      const { data, error } = await sb.rpc("get_chat_unread_counts");
+      if (error) {
+        console.warn("Gagal memuat jumlah chat belum dibaca:", error.message);
+        return {};
+      }
+      const map = {};
+      (data || []).forEach(row => { map[row.conversation_id] = Number(row.unread_count || 0); });
+      return map;
+    }
+
+    async function refreshChatNotificationBadge() {
+      const badge = document.getElementById("chatUnreadBadge");
+      if (!badge || !currentUser) return;
+      const { data, error } = await sb.rpc("get_chat_unread_count");
+      if (error) {
+        console.warn("Gagal memuat notifikasi chat:", error.message);
+        return;
+      }
+      const count = Number(data || 0);
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.classList.toggle("hidden", count < 1);
+      badge.classList.toggle("inline-flex", count > 0);
+    }
+
+    async function openChatInboxSection() {
+      const section = document.getElementById("chatSectionCard");
+      if (!section) return;
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      await loadChatInbox();
+    }
+
+    function startChatNotificationRealtime() {
+      if (!currentUser || !sb) return;
+      if (chatNotifyChannel) sb.removeChannel(chatNotifyChannel);
+      chatNotifyChannel = sb.channel("chat-notifications-" + currentUser.id)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
+          if (String(payload.new.sender_id) === String(currentUser?.id)) return;
+          refreshChatNotificationBadge();
+          loadChatInbox();
+        })
+        .subscribe();
+      refreshChatNotificationBadge();
+    }
+
     async function openChatForService(serviceId) {
       if (!currentUser || !currentProfile) { openAuthModal("login"); return; }
       if (currentProfile.role !== "pembeli") {
@@ -2810,18 +2867,24 @@
       }
       const items = data || [];
       if (!items.length) {
-        box.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-5 text-center text-sm text-slate-500">Belum ada percakapan. Pembeli dapat menekan tombol <strong>Chat Mitra</strong> pada kartu jasa.</div>`;
+        box.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-white/80 p-5 text-center text-sm text-slate-500">Belum ada percakapan. Pembeli dapat menekan tombol <strong>Tanyakan Layanan</strong> pada kartu jasa.</div>`;
         return;
       }
+      const unreadMap = await getChatUnreadMap();
       box.innerHTML = items.map(c => {
         const isBuyer = String(c.buyer_id) === String(currentUser.id);
         const otherName = isBuyer ? c.mitra_name : c.buyer_name;
+        const unread = Number(unreadMap[c.id] || 0);
         return `<button type="button" onclick="openChatFromInbox('${escapeHtml(c.id)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/40 transition flex items-center justify-between gap-3">
-          <div class="min-w-0"><div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(otherName || (isBuyer ? "Mitra" : "Pembeli"))}</div>
+          <div class="min-w-0 flex-1"><div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(otherName || (isBuyer ? "Mitra" : "Pembeli"))}</div>
           <div class="text-xs text-slate-500 truncate">${escapeHtml(c.service_title || "Percakapan layanan")} · ${escapeHtml(c.last_message || "Belum ada pesan")}</div></div>
-          <span class="text-[10px] text-slate-400 shrink-0">${c.updated_at ? new Date(c.updated_at).toLocaleDateString("id-ID") : ""}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            ${unread ? `<span class="min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold inline-flex items-center justify-center">${unread > 99 ? "99+" : unread}</span>` : ""}
+            <span class="text-[10px] text-slate-400">${c.updated_at ? new Date(c.updated_at).toLocaleDateString("id-ID") : ""}</span>
+          </div>
         </button>`;
       }).join("");
+      await refreshChatNotificationBadge();
     }
 
     async function openChatFromInbox(conversationId) {
@@ -2840,6 +2903,9 @@
       document.getElementById("chatModalSubtitle").textContent = conv.service_title ? `Mengenai jasa: ${conv.service_title}` : "Percakapan TORABANTU";
       document.getElementById("chatModal").classList.remove("hidden");
       await loadChatMessages();
+      const readResult = await sb.rpc("mark_chat_conversation_read", { p_conversation_id: conv.id });
+      if (readResult.error) console.warn("Status baca chat belum dapat diperbarui:", readResult.error.message);
+      await refreshChatNotificationBadge();
       if (activeChatChannel) await sb.removeChannel(activeChatChannel);
       activeChatChannel = sb.channel("chat-" + conv.id)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conv.id}` }, payload => {
