@@ -720,7 +720,7 @@
   </div>
 
   <!-- Modal Lupa Password -->
-  <div id="forgotPasswordModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div id="forgotPasswordModal" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-start justify-between">
         <div>
@@ -1781,15 +1781,31 @@
     }
 
     function openForgotPasswordModal() {
-      const loginEmailVal = document.getElementById("loginEmail").value.trim();
-      if (loginEmailVal) {
-        document.getElementById("resetEmailInput").value = loginEmailVal;
+      const modal = document.getElementById("forgotPasswordModal");
+      const resetInput = document.getElementById("resetEmailInput");
+      const loginInput = document.getElementById("loginEmail");
+
+      if (!modal || !resetInput) {
+        showAlert("Popup reset password tidak ditemukan. Silakan muat ulang halaman.", "error");
+        return;
       }
-      document.getElementById("forgotPasswordModal").classList.remove("hidden");
+
+      const loginEmailVal = loginInput?.value?.trim() || "";
+      if (loginEmailVal) resetInput.value = loginEmailVal;
+
+      // Pastikan popup reset berada di atas popup login (z-index 60).
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      modal.style.zIndex = "80";
+      document.body.classList.add("overflow-hidden");
+
+      window.setTimeout(() => resetInput.focus(), 100);
     }
 
     function closeForgotPasswordModal() {
-      document.getElementById("forgotPasswordModal").classList.add("hidden");
+      const modal = document.getElementById("forgotPasswordModal");
+      if (modal) modal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
     }
 
     async function handleSendResetEmail(e) {
